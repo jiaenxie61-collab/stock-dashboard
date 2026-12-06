@@ -170,7 +170,7 @@
         <div class="w-9 h-1 bg-[#172b69] rounded-full mb-4"></div>
         <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">公司清單與季營收</h1>
         <p class="mt-2.5 text-sm sm:text-base text-slate-500">
-          台股、美股分開檢視。選好市場與季度後，點任一公司，下方會展開它的近五季營收走勢與財報比率。
+          台股、美股分開檢視。可按住左側拖曳把手自訂公司與產業順序，點任一公司展開近五季走勢與財報比率。
         </p>
       </div>
 
@@ -227,7 +227,7 @@
           </div>
           <div class="flex items-center gap-3">
             <span class="hidden sm:inline text-xs text-slate-500">
-              點欄位標題可依營收或年增率排序
+              拖曳 <span class="font-bold text-slate-700">⋮⋮</span> 可自訂順序，點標題切換數值排序
             </span>
             <button id="btnToggleCompanyTable" onclick="toggleCompanyTableCollapse()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-2xs transition">
               <span id="toggleTableLabel">收合清單</span>
@@ -236,9 +236,9 @@
           </div>
         </div>
 
-        <!-- Sector Picker Bar -->
+        <!-- Sector Picker Bar (Supports Drag & Drop Reordering) -->
         <div id="sectorFilterBar" class="hidden flex flex-wrap items-center gap-2 bg-[#f4f6fa] px-4 py-3 rounded-xl border border-slate-200/80">
-          <span class="text-xs font-semibold text-slate-600 mr-1">選擇產業：</span>
+          <span class="text-xs font-semibold text-slate-600 mr-1">選擇產業（可拖曳調整順序）：</span>
           <div id="sectorPillsContainer" class="flex flex-wrap items-center gap-1.5"></div>
         </div>
       </div>
@@ -247,10 +247,12 @@
       <div id="quarterlyTableWrapper" class="transition-all">
         <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs">
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[680px]">
+            <table class="w-full text-left border-collapse min-w-[700px]">
               <thead>
                 <tr class="bg-[#f4f6fa] border-b border-slate-200 text-xs font-semibold text-slate-600">
-                  <th class="py-3.5 px-5">公司</th>
+                  <th onclick="setCustomSortMode()" title="切回自訂拖曳順序" class="py-3.5 px-5 cursor-pointer hover:text-[#172b69] select-none transition">
+                    公司 <span id="sortIconCustom" class="ml-1 text-[#172b69]"></span>
+                  </th>
                   <th class="py-3.5 px-3">市場</th>
                   <th class="py-3.5 px-3">產業</th>
                   <th onclick="toggleQuarterlySort('revenue')" class="py-3.5 px-4 text-right cursor-pointer hover:text-[#172b69] select-none transition">
@@ -273,7 +275,7 @@
       <!-- Footnote + Sync Controls -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-500 leading-relaxed">
         <p>
-          「營收新高」表示該季營收優於它之前的所有季度，「年增新高」表示年增率同樣是歷史最高。數字讀取自後台資料庫，在後台新增或修改後重新整理本頁就會更新。台股金額以「億元」、美股以「億美元」計。
+          「營收新高」、「年增新高」、「季增新高」均自動比對該公司歷史季度最高紀錄並以彩色突顯。台股金額以「億元」、美股以「億美元」計。
         </p>
         <button onclick="loadAllData(true)" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium transition w-fit">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
@@ -352,8 +354,8 @@
         <!-- Add Financial Ratio & Cash Flow Form -->
         <div id="ratioAddCard" class="hidden bg-slate-50/80 rounded-xl border border-slate-200 p-4 sm:p-5 space-y-4">
           <div class="flex items-center justify-between border-b border-slate-200/80 pb-2.5">
-            <h3 class="text-sm font-bold text-slate-900">新增單季獲利、現金流與財務比率</h3>
-            <span class="text-xs text-slate-400">金額單位：億元（美股為億美元），EPS 單位：元</span>
+            <h3 class="text-sm font-bold text-slate-900">新增單季獲利、現金流、評價與目標價</h3>
+            <span class="text-xs text-slate-400">金額單位：億元（美股為億美元），EPS 與目標價單位：元</span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
@@ -372,10 +374,6 @@
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">稅後純益</label>
               <input id="ratioInputNetIncome" type="number" step="0.1" placeholder="例如：3980" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:border-[#172b69]" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">每股盈餘 EPS (元)</label>
-              <input id="ratioInputEPS" type="number" step="0.01" placeholder="例如：15.35" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:border-[#172b69]" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">營業現金流 (OCF)</label>
@@ -402,13 +400,59 @@
               <input id="ratioInputQuickRatio" type="number" step="0.1" placeholder="例如：218.4" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:border-[#172b69]" />
             </div>
             <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">負債比率 (%)</label>
+              <input id="ratioInputDebtRatio" type="number" step="0.1" placeholder="例如：36.5" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:border-[#172b69]" />
+            </div>
+            <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">股東權益報酬率 ROE (%)</label>
               <input id="ratioInputROE" type="number" step="0.1" placeholder="例如：31.2" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:border-[#172b69]" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">負債比率 (%)</label>
-              <input id="ratioInputDebtRatio" type="number" step="0.1" placeholder="例如：36.5" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:border-[#172b69]" />
+              <label class="block text-xs font-semibold text-slate-700 mb-1">每股盈餘 EPS (元)</label>
+              <input id="ratioInputEPS" type="number" step="0.01" placeholder="例如：15.35" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:border-[#172b69]" />
             </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">股價淨值比 P/B (倍)</label>
+              <input id="ratioInputPB" type="number" step="0.1" placeholder="例如：6.8" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:border-[#172b69]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">本益比 P/E (倍)</label>
+              <input id="ratioInputPE" type="number" step="0.1" placeholder="例如：22.4" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:border-[#172b69]" />
+            </div>
+          </div>
+
+          <!-- Multi-Bank & Personal Target Price Picker -->
+          <div class="bg-white rounded-xl border border-slate-200/90 p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-[#172b69]">目標價預估登錄（可加入多間銀行與個人心理目標價）</span>
+              <span class="text-[11px] text-slate-400">儲存後可於下方表格標題列直接切換檢視各機構目標價</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="tpSourceSelect" onchange="onTargetPriceSourceChange(this.value)" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:border-[#172b69]">
+                <option value="我的心理目標價">★ 我的心理目標價</option>
+                <option value="高盛 Goldman Sachs">高盛 Goldman Sachs</option>
+                <option value="摩根士丹利 大摩">摩根士丹利 大摩</option>
+                <option value="摩根大通 小摩">摩根大通 小摩</option>
+                <option value="花旗 Citi">花旗 Citi</option>
+                <option value="瑞銀 UBS">瑞銀 UBS</option>
+                <option value="美銀 BofA">美銀 BofA</option>
+                <option value="凱基投顧">凱基投顧</option>
+                <option value="元大投顧">元大投顧</option>
+                <option value="富邦投顧">富邦投顧</option>
+                <option value="CUSTOM">自訂銀行 / 機構名稱...</option>
+              </select>
+
+              <input id="tpCustomSourceInput" type="text" placeholder="輸入銀行名稱" class="hidden px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm w-36 focus:outline-none focus:border-[#172b69]" />
+
+              <input id="tpPriceInput" type="number" step="0.5" placeholder="目標價金額" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm w-32 focus:outline-none focus:border-[#172b69]" />
+
+              <button type="button" onclick="addPendingTargetPrice()" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition">
+                + 加入目標價
+              </button>
+            </div>
+
+            <div id="pendingTargetPricesList" class="flex flex-wrap items-center gap-1.5 pt-1"></div>
           </div>
 
           <div class="flex justify-end pt-1">
@@ -424,22 +468,32 @@
         <!-- Detailed Quarterly Ratios & Cash Flow Table -->
         <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs">
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[1050px]">
+            <table class="w-full text-left border-collapse min-w-[1320px]">
               <thead>
                 <tr class="bg-[#f4f6fa] border-b border-slate-200 text-xs font-semibold text-slate-600">
                   <th class="py-3.5 px-4">季度</th>
                   <th class="py-3.5 px-3 text-right">稅前純益</th>
                   <th class="py-3.5 px-3 text-right">稅後純益</th>
-                  <th class="py-3.5 px-3 text-right">EPS</th>
                   <th class="py-3.5 px-3 text-right">營業現金流</th>
                   <th class="py-3.5 px-3 text-right">自由現金流</th>
                   <th class="py-3.5 px-3 text-right">毛利率</th>
                   <th class="py-3.5 px-3 text-right">營益率</th>
                   <th class="py-3.5 px-3 text-right">流動比率</th>
                   <th class="py-3.5 px-3 text-right">速動比率</th>
-                  <th class="py-3.5 px-3 text-right">ROE</th>
                   <th class="py-3.5 px-3 text-right">負債比</th>
-                  <th class="py-3.5 px-3 text-right"></th>
+                  <th class="py-3.5 px-3 text-right">ROE</th>
+                  <th class="py-3.5 px-3 text-right">EPS</th>
+                  <th class="py-3.5 px-3 text-right">P/B</th>
+                  <th class="py-3.5 px-3 text-right">P/E</th>
+                  <th class="py-2.5 px-3 text-right min-w-[175px]">
+                    <div class="inline-flex flex-col items-end gap-1">
+                      <span class="text-[11px] text-slate-500">目標價（機構選單）</span>
+                      <select id="ratioTargetPriceFilterSelect" onchange="setRatioTargetPriceFilter(this.value)" class="px-2.5 py-1 rounded-full border border-slate-300 bg-white text-[11px] font-bold text-[#172b69] focus:outline-none focus:border-[#172b69]">
+                        <option value="ALL">我的心理 / 預設</option>
+                      </select>
+                    </div>
+                  </th>
+                  <th class="py-3.5 px-2 text-right"></th>
                 </tr>
               </thead>
               <tbody id="financialRatioTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
@@ -879,6 +933,10 @@
       isCompanyTableCollapsed: false,
       sortBy: 'revenue',
       sortDir: 'desc',
+      customCompanyOrder: [],
+      customSectorOrder: [],
+      draggedTicker: null,
+      draggedSector: null,
       selectedMonthlyTicker: '',
       archiveReports: [],
       archiveFilterSector: 'ALL',
@@ -889,13 +947,17 @@
       macroFilterRegion: 'ALL',
       newsItems: [],
       newsFilterSentiment: 'ALL',
-      financialRatios: []
+      financialRatios: [],
+      pendingTargetPrices: [],
+      ratioTargetPriceFilter: 'ALL'
     };
 
     const ARCHIVE_STORAGE_KEY = 'financial_dashboard_archive_v1';
     const MACRO_STORAGE_KEY = 'financial_dashboard_macro_v3';
     const NEWS_STORAGE_KEY = 'financial_dashboard_news_v1';
-    const RATIO_STORAGE_KEY = 'financial_dashboard_ratios_v2';
+    const RATIO_STORAGE_KEY = 'financial_dashboard_ratios_v3';
+    const COMPANY_ORDER_KEY = 'financial_dashboard_company_order_v1';
+    const SECTOR_ORDER_KEY = 'financial_dashboard_sector_order_v1';
 
     // =========================================================================
     // 3. UTILITIES & FORMATTING
@@ -1090,7 +1152,7 @@
     }
 
     // =========================================================================
-    // 5. NAVIGATION & FILTER CONTROLS
+    // 5. NAVIGATION, DRAG-AND-DROP & FILTER CONTROLS
     // =========================================================================
     function switchTab(tabName) {
       state.activeTab = tabName;
@@ -1210,6 +1272,11 @@
       if (icon) icon.style.transform = state.isCompanyTableCollapsed ? 'rotate(180deg)' : 'rotate(0deg)';
     }
 
+    function setCustomSortMode() {
+      state.sortBy = 'custom';
+      renderQuarterlyView();
+    }
+
     function toggleQuarterlySort(field) {
       if (state.sortBy === field) {
         state.sortDir = state.sortDir === 'desc' ? 'asc' : 'desc';
@@ -1217,6 +1284,85 @@
         state.sortBy = field;
         state.sortDir = 'desc';
       }
+      renderQuarterlyView();
+    }
+
+    function loadCustomOrdersFromStorage() {
+      try {
+        const cOrder = localStorage.getItem(COMPANY_ORDER_KEY);
+        if (cOrder) state.customCompanyOrder = JSON.parse(cOrder);
+        const sOrder = localStorage.getItem(SECTOR_ORDER_KEY);
+        if (sOrder) state.customSectorOrder = JSON.parse(sOrder);
+      } catch (e) {
+        state.customCompanyOrder = [];
+        state.customSectorOrder = [];
+      }
+    }
+
+    function handleCompanyDragStart(e, ticker) {
+      state.draggedTicker = ticker;
+      e.dataTransfer.effectAllowed = 'move';
+      e.currentTarget.classList.add('opacity-50');
+    }
+
+    function handleCompanyDragOver(e) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+    }
+
+    function handleCompanyDrop(e, targetTicker) {
+      e.preventDefault();
+      const sourceTicker = state.draggedTicker;
+      state.draggedTicker = null;
+      if (!sourceTicker || sourceTicker === targetTicker) return;
+
+      const marketTickers = Array.from(new Set(
+        state.quarterlyRaw.filter(r => r.market === state.market).map(r => r.ticker)
+      ));
+      const orderList = [...state.customCompanyOrder];
+      marketTickers.forEach(t => {
+        if (!orderList.includes(t)) orderList.push(t);
+      });
+
+      const fromIdx = orderList.indexOf(sourceTicker);
+      const toIdx = orderList.indexOf(targetTicker);
+      if (fromIdx === -1 || toIdx === -1) return;
+
+      orderList.splice(fromIdx, 1);
+      orderList.splice(toIdx, 0, sourceTicker);
+      state.customCompanyOrder = orderList;
+      state.sortBy = 'custom';
+      localStorage.setItem(COMPANY_ORDER_KEY, JSON.stringify(orderList));
+      renderQuarterlyView();
+    }
+
+    function handleSectorDragStart(e, sector) {
+      state.draggedSector = sector;
+      e.dataTransfer.effectAllowed = 'move';
+    }
+
+    function handleSectorDrop(e, targetSector) {
+      e.preventDefault();
+      const sourceSector = state.draggedSector;
+      state.draggedSector = null;
+      if (!sourceSector || sourceSector === targetSector) return;
+
+      const marketSectors = Array.from(new Set(
+        state.quarterlyRaw.filter(r => r.market === state.market).map(r => r.sector)
+      ));
+      const orderList = [...state.customSectorOrder];
+      marketSectors.forEach(s => {
+        if (!orderList.includes(s)) orderList.push(s);
+      });
+
+      const fromIdx = orderList.indexOf(sourceSector);
+      const toIdx = orderList.indexOf(targetSector);
+      if (fromIdx === -1 || toIdx === -1) return;
+
+      orderList.splice(fromIdx, 1);
+      orderList.splice(toIdx, 0, sourceSector);
+      state.customSectorOrder = orderList;
+      localStorage.setItem(SECTOR_ORDER_KEY, JSON.stringify(orderList));
       renderQuarterlyView();
     }
 
@@ -1388,7 +1534,6 @@
         const priorRows = rows.filter(r => parseQuarterValue(r.period) < parseQuarterValue(state.selectedQuarter) && r.revenue !== null);
         const isRevRecordHigh = rev !== null && priorRows.length > 0 && rev > Math.max(...priorRows.map(r => r.revenue));
 
-        // 計算歷史各季的年增率與季增率，判斷本季是否創下歷史新高
         const priorYoYs = [];
         const priorQoQs = [];
         priorRows.forEach(pr => {
@@ -1437,7 +1582,17 @@
       document.getElementById('kpiFastestName').textContent = fastestCompany ? fastestCompany.name : '—';
       document.getElementById('kpiFastestSub').textContent = fastestCompany ? `年增 ${formatPct(fastestCompany.yoy)}` : '尚無同期比較數據';
 
-      const sectors = Array.from(new Set(companyList.map(c => c.sector)));
+      // Sort Sectors by Custom Drag Order
+      const rawSectors = Array.from(new Set(companyList.map(c => c.sector)));
+      const sectors = rawSectors.sort((a, b) => {
+        const idxA = state.customSectorOrder.indexOf(a);
+        const idxB = state.customSectorOrder.indexOf(b);
+        if (idxA === -1 && idxB === -1) return 0;
+        if (idxA === -1) return 1;
+        if (idxB === -1) return -1;
+        return idxA - idxB;
+      });
+
       if (state.groupMode === 'sector') {
         if (!state.selectedSector || !sectors.includes(state.selectedSector)) {
           state.selectedSector = sectors[0] || '';
@@ -1448,12 +1603,17 @@
             const count = companyList.filter(c => c.sector === sec).length;
             const isAct = sec === state.selectedSector;
             return `
-              <button onclick="setSelectedSector('${sec}')" class="px-3.5 py-1 rounded-full text-xs transition ${
+              <button draggable="true"
+                      ondragstart="handleSectorDragStart(event, '${sec}')"
+                      ondragover="handleCompanyDragOver(event)"
+                      ondrop="handleSectorDrop(event, '${sec}')"
+                      onclick="setSelectedSector('${sec}')"
+                      class="px-3.5 py-1 rounded-full text-xs cursor-grab active:cursor-grabbing transition ${
                 isAct
                   ? 'bg-[#172b69] text-white font-semibold shadow-2xs'
                   : 'bg-white border border-slate-200 text-slate-600 hover:border-[#172b69]'
               }">
-                ${sec} (${count})
+                ⋮⋮ ${sec} (${count})
               </button>
             `;
           }).join('');
@@ -1461,19 +1621,32 @@
         companyList = companyList.filter(c => c.sector === state.selectedSector);
       }
 
+      const iconCustom = document.getElementById('sortIconCustom');
       const iconRev = document.getElementById('sortIconRevenue');
       const iconYoY = document.getElementById('sortIconYoY');
+      if (iconCustom) iconCustom.textContent = state.sortBy === 'custom' ? '⋮⋮' : '';
       if (iconRev) iconRev.textContent = state.sortBy === 'revenue' ? (state.sortDir === 'desc' ? '↓' : '↑') : '';
       if (iconYoY) iconYoY.textContent = state.sortBy === 'yoy' ? (state.sortDir === 'desc' ? '↓' : '↑') : '';
 
-      companyList.sort((a, b) => {
-        const valA = a[state.sortBy];
-        const valB = b[state.sortBy];
-        if (valA === null && valB === null) return 0;
-        if (valA === null) return 1;
-        if (valB === null) return -1;
-        return state.sortDir === 'desc' ? valB - valA : valA - valB;
-      });
+      if (state.sortBy === 'custom') {
+        companyList.sort((a, b) => {
+          const idxA = state.customCompanyOrder.indexOf(a.ticker);
+          const idxB = state.customCompanyOrder.indexOf(b.ticker);
+          if (idxA === -1 && idxB === -1) return 0;
+          if (idxA === -1) return 1;
+          if (idxB === -1) return -1;
+          return idxA - idxB;
+        });
+      } else {
+        companyList.sort((a, b) => {
+          const valA = a[state.sortBy];
+          const valB = b[state.sortBy];
+          if (valA === null && valB === null) return 0;
+          if (valA === null) return 1;
+          if (valB === null) return -1;
+          return state.sortDir === 'desc' ? valB - valA : valA - valB;
+        });
+      }
 
       if (!state.selectedCompanyTicker || !companyList.some(c => c.ticker === state.selectedCompanyTicker)) {
         state.selectedCompanyTicker = companyList[0]?.ticker || tickers[0] || '';
@@ -1496,15 +1669,25 @@
             }).join('');
 
             return `
-              <tr onclick="selectCompanyForDetail('${c.ticker}')" class="cursor-pointer transition ${isSelected ? 'bg-[#f4f6fb]' : 'hover:bg-slate-50/80'}">
+              <tr draggable="true"
+                  ondragstart="handleCompanyDragStart(event, '${c.ticker}')"
+                  ondragover="handleCompanyDragOver(event)"
+                  ondrop="handleCompanyDrop(event, '${c.ticker}')"
+                  onclick="selectCompanyForDetail('${c.ticker}')"
+                  class="cursor-pointer transition ${isSelected ? 'bg-[#f4f6fb]' : 'hover:bg-slate-50/80'}">
                 <td class="py-4 px-5">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="font-bold text-slate-900">${c.name}</span>
-                    ${c.isRevRecordHigh ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#172b69] text-white shadow-2xs">▲ 營收新高</span>` : ''}
-                    ${c.isYoYRecordHigh ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-white shadow-2xs">▲ 年增新高</span>` : ''}
-                    ${c.isQoQRecordHigh ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white shadow-2xs">▲ 季增新高</span>` : ''}
+                  <div class="flex items-center gap-2">
+                    <span title="拖曳調整公司順序" class="text-slate-300 hover:text-[#172b69] cursor-grab active:cursor-grabbing select-none font-bold">⋮⋮</span>
+                    <div>
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="font-bold text-slate-900">${c.name}</span>
+                        ${c.isRevRecordHigh ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#172b69] text-white shadow-2xs">▲ 營收新高</span>` : ''}
+                        ${c.isYoYRecordHigh ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-white shadow-2xs">▲ 年增新高</span>` : ''}
+                        ${c.isQoQRecordHigh ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white shadow-2xs">▲ 季增新高</span>` : ''}
+                      </div>
+                      <div class="text-xs text-slate-400 mt-0.5">${c.ticker}</div>
+                    </div>
                   </div>
-                  <div class="text-xs text-slate-400 mt-0.5">${c.ticker}</div>
                 </td>
                 <td class="py-4 px-3">
                   <span class="px-2.5 py-0.5 rounded-full text-xs bg-slate-100 text-slate-600">${c.market}</span>
@@ -1737,11 +1920,56 @@
           state.financialRatios = JSON.parse(saved);
         } else {
           state.financialRatios = [
-            { id: 'rat-1', company: '台積電 2330.TW', period: '2025 Q3', pretaxIncome: 4685, netIncome: 3982, eps: 15.36, ocf: 4920, fcf: 2150, grossMargin: 57.8, opMargin: 47.5, currentRatio: 248.5, quickRatio: 221.3, roe: 31.4, debtRatio: 36.2 },
-            { id: 'rat-2', company: '台積電 2330.TW', period: '2025 Q2', pretaxIncome: 4120, netIncome: 3510, eps: 13.54, ocf: 4410, fcf: 1890, grossMargin: 53.2, opMargin: 42.5, currentRatio: 241.0, quickRatio: 214.8, roe: 28.9, debtRatio: 37.8 },
-            { id: 'rat-3', company: '鴻海 2317.TW', period: '2025 Q3', pretaxIncome: 645, netIncome: 493, eps: 3.55, ocf: 1120, fcf: 680, grossMargin: 6.4, opMargin: 3.1, currentRatio: 142.8, quickRatio: 108.5, roe: 11.8, debtRatio: 58.4 },
-            { id: 'rat-4', company: '玉山金 2884.TW', period: '2025 Q2', pretaxIncome: 92, netIncome: 76, eps: 0.48, ocf: 315, fcf: 260, grossMargin: 48.5, opMargin: 34.2, currentRatio: 118.4, quickRatio: 115.0, roe: 10.9, debtRatio: 92.1 },
-            { id: 'rat-5', company: '輝達 NVDA', period: '2025 Q3', pretaxIncome: 284.5, netIncome: 241.2, eps: 0.98, ocf: 268.0, fcf: 242.5, grossMargin: 74.6, opMargin: 62.3, currentRatio: 410.2, quickRatio: 365.4, roe: 88.5, debtRatio: 24.1 }
+            {
+              id: 'rat-1', company: '台積電 2330.TW', period: '2025 Q3',
+              pretaxIncome: 4685, netIncome: 3982, ocf: 4920, fcf: 2150,
+              grossMargin: 57.8, opMargin: 47.5, currentRatio: 248.5, quickRatio: 221.3, debtRatio: 36.2,
+              roe: 31.4, eps: 15.36, pb: 7.2, pe: 21.5,
+              targetPrices: [
+                { source: '我的心理目標價', price: 1200 },
+                { source: '高盛 Goldman Sachs', price: 1320 },
+                { source: '摩根士丹利 大摩', price: 1280 }
+              ]
+            },
+            {
+              id: 'rat-2', company: '台積電 2330.TW', period: '2025 Q2',
+              pretaxIncome: 4120, netIncome: 3510, ocf: 4410, fcf: 1890,
+              grossMargin: 53.2, opMargin: 42.5, currentRatio: 241.0, quickRatio: 214.8, debtRatio: 37.8,
+              roe: 28.9, eps: 13.54, pb: 6.8, pe: 22.8,
+              targetPrices: [
+                { source: '我的心理目標價', price: 1120 },
+                { source: '高盛 Goldman Sachs', price: 1230 }
+              ]
+            },
+            {
+              id: 'rat-3', company: '鴻海 2317.TW', period: '2025 Q3',
+              pretaxIncome: 645, netIncome: 493, ocf: 1120, fcf: 680,
+              grossMargin: 6.4, opMargin: 3.1, currentRatio: 142.8, quickRatio: 108.5, debtRatio: 58.4,
+              roe: 11.8, eps: 3.55, pb: 1.8, pe: 16.4,
+              targetPrices: [
+                { source: '我的心理目標價', price: 250 },
+                { source: '摩根大通 小摩', price: 265 }
+              ]
+            },
+            {
+              id: 'rat-4', company: '玉山金 2884.TW', period: '2025 Q2',
+              pretaxIncome: 92, netIncome: 76, ocf: 315, fcf: 260,
+              grossMargin: 48.5, opMargin: 34.2, currentRatio: 118.4, quickRatio: 115.0, debtRatio: 92.1,
+              roe: 10.9, eps: 0.48, pb: 1.7, pe: 15.2,
+              targetPrices: [
+                { source: '我的心理目標價', price: 32 }
+              ]
+            },
+            {
+              id: 'rat-5', company: '輝達 NVDA', period: '2025 Q3',
+              pretaxIncome: 284.5, netIncome: 241.2, ocf: 268.0, fcf: 242.5,
+              grossMargin: 74.6, opMargin: 62.3, currentRatio: 410.2, quickRatio: 365.4, debtRatio: 24.1,
+              roe: 88.5, eps: 0.98, pb: 48.2, pe: 42.0,
+              targetPrices: [
+                { source: '我的心理目標價', price: 165 },
+                { source: '高盛 Goldman Sachs', price: 175 }
+              ]
+            }
           ];
           localStorage.setItem(RATIO_STORAGE_KEY, JSON.stringify(state.financialRatios));
         }
@@ -2373,24 +2601,93 @@
       }
     }
 
+    function onTargetPriceSourceChange(val) {
+      const customInput = document.getElementById('tpCustomSourceInput');
+      if (customInput) {
+        customInput.classList.toggle('hidden', val !== 'CUSTOM');
+      }
+    }
+
+    function addPendingTargetPrice() {
+      const sel = document.getElementById('tpSourceSelect')?.value;
+      const customName = document.getElementById('tpCustomSourceInput')?.value.trim();
+      const priceVal = parseFloat(document.getElementById('tpPriceInput')?.value);
+
+      const source = sel === 'CUSTOM' ? customName : sel;
+      if (!source || isNaN(priceVal)) {
+        triggerToast("請選擇銀行（或輸入機構名稱）並填寫目標價金額。", "info");
+        return;
+      }
+
+      const existIdx = state.pendingTargetPrices.findIndex(x => x.source === source);
+      if (existIdx >= 0) {
+        state.pendingTargetPrices[existIdx].price = priceVal;
+      } else {
+        state.pendingTargetPrices.push({ source, price: priceVal });
+      }
+
+      document.getElementById('tpPriceInput').value = '';
+      renderPendingTargetPrices();
+    }
+
+    function removePendingTargetPrice(idx) {
+      state.pendingTargetPrices.splice(idx, 1);
+      renderPendingTargetPrices();
+    }
+
+    function renderPendingTargetPrices() {
+      const listEl = document.getElementById('pendingTargetPricesList');
+      if (!listEl) return;
+      if (state.pendingTargetPrices.length === 0) {
+        listEl.innerHTML = `<span class="text-[11px] text-slate-400">尚未加入目標價（選擇銀行並輸入金額後按「+ 加入目標價」）</span>`;
+        return;
+      }
+      listEl.innerHTML = state.pendingTargetPrices.map((tp, idx) => {
+        const isPersonal = tp.source.includes('心理');
+        return `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${isPersonal ? 'bg-[#172b69] text-white' : 'bg-slate-100 text-slate-800 border border-slate-200'}">
+            ${tp.source}：${tp.price}
+            <button type="button" onclick="removePendingTargetPrice(${idx})" class="opacity-70 hover:opacity-100 ml-0.5">✕</button>
+          </span>
+        `;
+      }).join('');
+    }
+
+    function setRatioTargetPriceFilter(sourceVal) {
+      state.ratioTargetPriceFilter = sourceVal;
+      renderFinancialRatiosSection();
+    }
+
     function saveFinancialRatioItem() {
       const company = document.getElementById('ratioInputCompany').value.trim();
       const period = document.getElementById('ratioInputPeriod').value.trim();
       const pretaxIncome = parseFloat(document.getElementById('ratioInputPretaxIncome').value);
       const netIncome = parseFloat(document.getElementById('ratioInputNetIncome').value);
-      const eps = parseFloat(document.getElementById('ratioInputEPS').value);
       const ocf = parseFloat(document.getElementById('ratioInputOCF').value);
       const fcf = parseFloat(document.getElementById('ratioInputFCF').value);
       const grossMargin = parseFloat(document.getElementById('ratioInputGrossMargin').value);
       const opMargin = parseFloat(document.getElementById('ratioInputOpMargin').value);
       const currentRatio = parseFloat(document.getElementById('ratioInputCurrentRatio').value);
       const quickRatio = parseFloat(document.getElementById('ratioInputQuickRatio').value);
-      const roe = parseFloat(document.getElementById('ratioInputROE').value);
       const debtRatio = parseFloat(document.getElementById('ratioInputDebtRatio').value);
+      const roe = parseFloat(document.getElementById('ratioInputROE').value);
+      const eps = parseFloat(document.getElementById('ratioInputEPS').value);
+      const pb = parseFloat(document.getElementById('ratioInputPB').value);
+      const pe = parseFloat(document.getElementById('ratioInputPE').value);
 
       if (!company || !period) {
         triggerToast("請至少填寫「公司名稱 / 代號」與「財報季度」。", "info");
         return;
+      }
+
+      const inlinePrice = parseFloat(document.getElementById('tpPriceInput')?.value);
+      if (!isNaN(inlinePrice)) {
+        const sel = document.getElementById('tpSourceSelect')?.value;
+        const customName = document.getElementById('tpCustomSourceInput')?.value.trim();
+        const source = sel === 'CUSTOM' ? customName : sel;
+        if (source) {
+          state.pendingTargetPrices.push({ source, price: inlinePrice });
+        }
       }
 
       state.financialRatios.unshift({
@@ -2399,30 +2696,36 @@
         period,
         pretaxIncome: isNaN(pretaxIncome) ? null : pretaxIncome,
         netIncome: isNaN(netIncome) ? null : netIncome,
-        eps: isNaN(eps) ? null : eps,
         ocf: isNaN(ocf) ? null : ocf,
         fcf: isNaN(fcf) ? null : fcf,
         grossMargin: isNaN(grossMargin) ? null : grossMargin,
         opMargin: isNaN(opMargin) ? null : opMargin,
         currentRatio: isNaN(currentRatio) ? null : currentRatio,
         quickRatio: isNaN(quickRatio) ? null : quickRatio,
+        debtRatio: isNaN(debtRatio) ? null : debtRatio,
         roe: isNaN(roe) ? null : roe,
-        debtRatio: isNaN(debtRatio) ? null : debtRatio
+        eps: isNaN(eps) ? null : eps,
+        pb: isNaN(pb) ? null : pb,
+        pe: isNaN(pe) ? null : pe,
+        targetPrices: [...state.pendingTargetPrices]
       });
 
       localStorage.setItem(RATIO_STORAGE_KEY, JSON.stringify(state.financialRatios));
 
       [
-        'ratioInputPretaxIncome', 'ratioInputNetIncome', 'ratioInputEPS',
-        'ratioInputOCF', 'ratioInputFCF', 'ratioInputGrossMargin',
-        'ratioInputOpMargin', 'ratioInputCurrentRatio', 'ratioInputQuickRatio',
-        'ratioInputROE', 'ratioInputDebtRatio'
+        'ratioInputPretaxIncome', 'ratioInputNetIncome', 'ratioInputOCF',
+        'ratioInputFCF', 'ratioInputGrossMargin', 'ratioInputOpMargin',
+        'ratioInputCurrentRatio', 'ratioInputQuickRatio', 'ratioInputDebtRatio',
+        'ratioInputROE', 'ratioInputEPS', 'ratioInputPB', 'ratioInputPE', 'tpPriceInput'
       ].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
       });
 
-      triggerToast(`已成功新增「${company} ${period}」獲利、現金流與財務比率！`, "success");
+      state.pendingTargetPrices = [];
+      renderPendingTargetPrices();
+
+      triggerToast(`已成功新增「${company} ${period}」獲利、比率與目標價！`, "success");
       renderFinancialRatiosSection();
     }
 
@@ -2434,6 +2737,7 @@
     }
 
     function renderFinancialRatiosSection() {
+      renderPendingTargetPrices();
       const ticker = state.selectedCompanyTicker;
       const rows = state.quarterlyRaw.filter(r => r.ticker === ticker);
       const info = rows[rows.length - 1] || { name: ticker, ticker, market: state.market };
@@ -2454,12 +2758,31 @@
 
       const sorted = [...companyMatches].sort((a, b) => parseQuarterValue(b.period) - parseQuarterValue(a.period));
 
+      // Populate Header Dropdown for Target Price Sources
+      const allSourcesSet = new Set();
+      sorted.forEach(r => {
+        (r.targetPrices || []).forEach(tp => allSourcesSet.add(tp.source));
+      });
+      const allSources = Array.from(allSourcesSet);
+      if (state.ratioTargetPriceFilter !== 'ALL' && !allSources.includes(state.ratioTargetPriceFilter)) {
+        state.ratioTargetPriceFilter = 'ALL';
+      }
+
+      const tpFilterSelect = document.getElementById('ratioTargetPriceFilterSelect');
+      if (tpFilterSelect) {
+        tpFilterSelect.innerHTML = [
+          `<option value="ALL" ${state.ratioTargetPriceFilter === 'ALL' ? 'selected' : ''}>我的心理 / 預設</option>`,
+          ...allSources.map(src => `<option value="${src}" ${state.ratioTargetPriceFilter === src ? 'selected' : ''}>${src}</option>`)
+        ].join('');
+      }
+
       const summaryEl = document.getElementById('ratioSummaryCards');
       if (summaryEl) {
         const latest = sorted[0];
         if (!latest) {
           summaryEl.innerHTML = '';
         } else {
+          const personalTP = (latest.targetPrices || []).find(t => t.source.includes('心理')) || (latest.targetPrices || [])[0];
           summaryEl.innerHTML = `
             <div class="kpi-card bg-white rounded-xl border border-slate-200/90 p-3.5 shadow-2xs">
               <div class="text-[11px] text-slate-500">稅前 / 稅後純益</div>
@@ -2467,19 +2790,9 @@
               <div class="mt-1 text-[11px] text-slate-400">${latest.period} 獲利表現</div>
             </div>
             <div class="kpi-card bg-white rounded-xl border border-slate-200/90 p-3.5 shadow-2xs">
-              <div class="text-[11px] text-slate-500">每股盈餘 EPS</div>
-              <div class="mt-1 text-base sm:text-lg font-bold text-[#172b69] tabular-nums">${latest.eps !== null ? `${latest.eps.toFixed(2)} 元` : '—'}</div>
-              <div class="mt-1 text-[11px] text-slate-400">ROE：${latest.roe !== null ? `${latest.roe.toFixed(1)}%` : '—'}</div>
-            </div>
-            <div class="kpi-card bg-white rounded-xl border border-slate-200/90 p-3.5 shadow-2xs">
-              <div class="text-[11px] text-slate-500">營業現金流 (OCF)</div>
-              <div class="mt-1 text-base sm:text-lg font-bold text-slate-900 tabular-nums">${latest.ocf !== null ? `${formatNumber(latest.ocf, decimals)} ${unit}` : '—'}</div>
-              <div class="mt-1 text-[11px] text-slate-400">本業現金流入</div>
-            </div>
-            <div class="kpi-card bg-white rounded-xl border border-slate-200/90 p-3.5 shadow-2xs">
-              <div class="text-[11px] text-slate-500">自由現金流 (FCF)</div>
-              <div class="mt-1 text-base sm:text-lg font-bold text-[#172b69] tabular-nums">${latest.fcf !== null ? `${formatNumber(latest.fcf, decimals)} ${unit}` : '—'}</div>
-              <div class="mt-1 text-[11px] text-slate-400">扣除資本支出後</div>
+              <div class="text-[11px] text-slate-500">營業 / 自由現金流</div>
+              <div class="mt-1 text-base sm:text-lg font-bold text-slate-900 tabular-nums">${latest.ocf !== null ? formatNumber(latest.ocf, decimals) : '—'} <span class="text-xs font-semibold text-[#172b69]">/ ${latest.fcf !== null ? formatNumber(latest.fcf, decimals) : '—'} ${unit}</span></div>
+              <div class="mt-1 text-[11px] text-slate-400">現金流量雙指標</div>
             </div>
             <div class="kpi-card bg-white rounded-xl border border-slate-200/90 p-3.5 shadow-2xs">
               <div class="text-[11px] text-slate-500">毛利率 / 營益率</div>
@@ -2491,6 +2804,16 @@
               <div class="mt-1 text-base sm:text-lg font-bold text-slate-900 tabular-nums">${latest.currentRatio !== null ? `${latest.currentRatio.toFixed(1)}%` : '—'} <span class="text-xs font-semibold text-slate-400">/ ${latest.quickRatio !== null ? `${latest.quickRatio.toFixed(1)}%` : '—'}</span></div>
               <div class="mt-1 text-[11px] text-slate-400">負債比：${latest.debtRatio !== null ? `${latest.debtRatio.toFixed(1)}%` : '—'}</div>
             </div>
+            <div class="kpi-card bg-white rounded-xl border border-slate-200/90 p-3.5 shadow-2xs">
+              <div class="text-[11px] text-slate-500">ROE / 每股盈餘 EPS</div>
+              <div class="mt-1 text-base sm:text-lg font-bold text-[#172b69] tabular-nums">${latest.roe !== null ? `${latest.roe.toFixed(1)}%` : '—'} <span class="text-xs font-semibold text-slate-600">/ ${latest.eps !== null ? `${latest.eps.toFixed(2)} 元` : '—'}</span></div>
+              <div class="mt-1 text-[11px] text-slate-400">P/B：${latest.pb !== null && latest.pb !== undefined ? `${latest.pb.toFixed(1)}x` : '—'} · P/E：${latest.pe !== null && latest.pe !== undefined ? `${latest.pe.toFixed(1)}x` : '—'}</div>
+            </div>
+            <div class="kpi-card bg-white rounded-xl border border-slate-200/90 p-3.5 shadow-2xs">
+              <div class="text-[11px] text-slate-500">目標價預估</div>
+              <div class="mt-1 text-base sm:text-lg font-bold text-[#172b69] tabular-nums">${personalTP ? `${formatNumber(personalTP.price, 1)} 元` : '—'}</div>
+              <div class="mt-1 text-[11px] text-slate-400 truncate">${personalTP ? personalTP.source : '尚未設定目標價'}</div>
+            </div>
           `;
         }
       }
@@ -2499,31 +2822,51 @@
       if (!tbody) return;
 
       if (sorted.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="13" class="py-8 text-center text-xs sm:text-sm text-slate-400">「${info.name}」尚無現金流量或財務比率紀錄，點擊右上角「登錄該公司季報比率 / 現金流」即可新增。</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="16" class="py-8 text-center text-xs sm:text-sm text-slate-400">「${info.name}」尚無現金流量或財務比率紀錄，點擊右上角「登錄該公司季報比率 / 現金流」即可新增。</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = sorted.map(r => `
-        <tr class="hover:bg-slate-50/80 transition">
-          <td class="py-3.5 px-4">
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#f4f6fb] text-[#172b69]">${r.period}</span>
-          </td>
-          <td class="py-3.5 px-3 text-right font-semibold text-slate-800 tabular-nums">${r.pretaxIncome !== null ? formatNumber(r.pretaxIncome, decimals) : '—'}</td>
-          <td class="py-3.5 px-3 text-right font-bold text-slate-900 tabular-nums">${r.netIncome !== null ? formatNumber(r.netIncome, decimals) : '—'}</td>
-          <td class="py-3.5 px-3 text-right font-bold text-[#172b69] tabular-nums">${r.eps !== null ? `${r.eps.toFixed(2)}` : '—'}</td>
-          <td class="py-3.5 px-3 text-right font-semibold text-slate-800 tabular-nums">${r.ocf !== null ? formatNumber(r.ocf, decimals) : '—'}</td>
-          <td class="py-3.5 px-3 text-right font-bold ${r.fcf !== null && r.fcf >= 0 ? 'text-[#172b69]' : 'text-rose-600'} tabular-nums">${r.fcf !== null ? formatNumber(r.fcf, decimals) : '—'}</td>
-          <td class="py-3.5 px-3 text-right font-semibold text-slate-800 tabular-nums">${r.grossMargin !== null ? `${r.grossMargin.toFixed(1)}%` : '—'}</td>
-          <td class="py-3.5 px-3 text-right font-semibold text-slate-800 tabular-nums">${r.opMargin !== null ? `${r.opMargin.toFixed(1)}%` : '—'}</td>
-          <td class="py-3.5 px-3 text-right font-semibold text-slate-800 tabular-nums">${r.currentRatio !== null ? `${r.currentRatio.toFixed(1)}%` : '—'}</td>
-          <td class="py-3.5 px-3 text-right font-semibold text-slate-800 tabular-nums">${r.quickRatio !== null ? `${r.quickRatio.toFixed(1)}%` : '—'}</td>
-          <td class="py-3.5 px-3 text-right font-bold text-[#172b69] tabular-nums">${r.roe !== null ? `${r.roe.toFixed(1)}%` : '—'}</td>
-          <td class="py-3.5 px-3 text-right text-slate-600 tabular-nums">${r.debtRatio !== null ? `${r.debtRatio.toFixed(1)}%` : '—'}</td>
-          <td class="py-3.5 px-3 text-right">
-            <button onclick="deleteFinancialRatioItem('${r.id}')" title="刪除" class="text-slate-300 hover:text-rose-600 transition text-xs px-1">✕</button>
-          </td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = sorted.map(r => {
+        const tps = r.targetPrices || [];
+        let displayedTP = null;
+        if (state.ratioTargetPriceFilter === 'ALL') {
+          displayedTP = tps.find(t => t.source.includes('心理')) || tps[0] || null;
+        } else {
+          displayedTP = tps.find(t => t.source === state.ratioTargetPriceFilter) || null;
+        }
+
+        const tpCellHtml = displayedTP
+          ? `<div class="inline-flex flex-col items-end">
+               <span class="font-bold text-[#172b69] tabular-nums">${formatNumber(displayedTP.price, 1)} 元</span>
+               <span class="text-[10px] text-slate-400">${displayedTP.source}</span>
+             </div>`
+          : `<span class="text-slate-400">—</span>`;
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3.5 px-4">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#f4f6fb] text-[#172b69]">${r.period}</span>
+            </td>
+            <td class="py-3.5 px-3 text-right font-semibold text-slate-800 tabular-nums">${r.pretaxIncome !== null ? formatNumber(r.pretaxIncome, decimals) : '—'}</td>
+            <td class="py-3.5 px-3 text-right font-bold text-slate-900 tabular-nums">${r.netIncome !== null ? formatNumber(r.netIncome, decimals) : '—'}</td>
+            <td class="py-3.5 px-3 text-right font-semibold text-slate-800 tabular-nums">${r.ocf !== null ? formatNumber(r.ocf, decimals) : '—'}</td>
+            <td class="py-3.5 px-3 text-right font-bold ${r.fcf !== null && r.fcf >= 0 ? 'text-[#172b69]' : 'text-rose-600'} tabular-nums">${r.fcf !== null ? formatNumber(r.fcf, decimals) : '—'}</td>
+            <td class="py-3.5 px-3 text-right font-semibold text-slate-800 tabular-nums">${r.grossMargin !== null ? `${r.grossMargin.toFixed(1)}%` : '—'}</td>
+            <td class="py-3.5 px-3 text-right font-semibold text-slate-800 tabular-nums">${r.opMargin !== null ? `${r.opMargin.toFixed(1)}%` : '—'}</td>
+            <td class="py-3.5 px-3 text-right font-semibold text-slate-800 tabular-nums">${r.currentRatio !== null ? `${r.currentRatio.toFixed(1)}%` : '—'}</td>
+            <td class="py-3.5 px-3 text-right font-semibold text-slate-800 tabular-nums">${r.quickRatio !== null ? `${r.quickRatio.toFixed(1)}%` : '—'}</td>
+            <td class="py-3.5 px-3 text-right text-slate-600 tabular-nums">${r.debtRatio !== null ? `${r.debtRatio.toFixed(1)}%` : '—'}</td>
+            <td class="py-3.5 px-3 text-right font-bold text-[#172b69] tabular-nums">${r.roe !== null ? `${r.roe.toFixed(1)}%` : '—'}</td>
+            <td class="py-3.5 px-3 text-right font-bold text-slate-900 tabular-nums">${r.eps !== null ? `${r.eps.toFixed(2)}` : '—'}</td>
+            <td class="py-3.5 px-3 text-right font-semibold text-slate-800 tabular-nums">${r.pb !== null && r.pb !== undefined ? `${r.pb.toFixed(1)}` : '—'}</td>
+            <td class="py-3.5 px-3 text-right font-semibold text-slate-800 tabular-nums">${r.pe !== null && r.pe !== undefined ? `${r.pe.toFixed(1)}` : '—'}</td>
+            <td class="py-3.5 px-3 text-right">${tpCellHtml}</td>
+            <td class="py-3.5 px-2 text-right">
+              <button onclick="deleteFinancialRatioItem('${r.id}')" title="刪除" class="text-slate-300 hover:text-rose-600 transition text-xs px-1">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
     }
 
     // =========================================================================
@@ -2838,6 +3181,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      loadCustomOrdersFromStorage();
       loadArchiveFromStorage();
       loadFinancialRatiosFromStorage();
       loadCustomTrackersFromStorage();
