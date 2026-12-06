@@ -80,7 +80,7 @@
   <header class="bg-[#f4f6fa] border-b border-slate-200/80 sticky top-0 z-30">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
       <!-- Brand Logo -->
-      <button onclick="switchTab('quarterly')" class="flex items-center gap-3 text-left focus:outline-none group">
+      <button onclick="switchTab('home')" class="flex items-center gap-3 text-left focus:outline-none group">
         <div class="w-9 h-9 rounded-lg bg-[#172b69] text-white font-bold text-base flex items-center justify-center shadow-sm group-hover:bg-[#1e3a8a] transition">
           財
         </div>
@@ -89,10 +89,10 @@
 
       <!-- Navigation Links -->
       <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar py-1">
-        <button data-tab="home" onclick="switchTab('home')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-[#172b69] hover:bg-white/70 transition whitespace-nowrap">
+        <button data-tab="home" onclick="switchTab('home')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold text-[#172b69] bg-white shadow-xs transition whitespace-nowrap">
           首頁
         </button>
-        <button data-tab="quarterly" onclick="switchTab('quarterly')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-semibold text-[#172b69] bg-white shadow-xs transition whitespace-nowrap">
+        <button data-tab="quarterly" onclick="switchTab('quarterly')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-[#172b69] hover:bg-white/70 transition whitespace-nowrap">
           公司清單
         </button>
         <button data-tab="compare" onclick="switchTab('compare')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-[#172b69] hover:bg-white/70 transition whitespace-nowrap">
@@ -138,7 +138,7 @@
     <!-- ===================================================================== -->
     <!-- VIEW 1: 首頁 (Home Overview - Morning Brief & Investment War Room)    -->
     <!-- ===================================================================== -->
-    <section id="view-home" class="hidden space-y-8">
+    <section id="view-home" class="space-y-8">
       <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
         <div>
           <div class="w-9 h-1 bg-[#172b69] rounded-full mb-4"></div>
@@ -165,7 +165,7 @@
     <!-- ===================================================================== -->
     <!-- VIEW 2: 公司清單與季營收 (Quarterly Revenue)                          -->
     <!-- ===================================================================== -->
-    <section id="view-quarterly" class="space-y-7">
+    <section id="view-quarterly" class="hidden space-y-7">
       <div>
         <div class="w-9 h-1 bg-[#172b69] rounded-full mb-4"></div>
         <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">公司清單與季營收</h1>
@@ -923,7 +923,7 @@
     // 2. APPLICATION STATE
     // =========================================================================
     let state = {
-      activeTab: 'quarterly',
+      activeTab: 'home',
       quarterlyRaw: [],
       monthlyRaw: [],
       market: '台股',
@@ -2373,8 +2373,8 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div class="lg:col-span-5 kpi-card bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-2xs flex flex-col justify-between space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="kpi-card bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-2xs flex flex-col justify-between space-y-4">
             <div>
               <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-[#172b69]">總經紅綠燈</span>
@@ -2383,23 +2383,31 @@
               <h3 class="mt-1 text-lg font-bold text-slate-900">關鍵宏觀數據速覽</h3>
 
               <div class="mt-4 space-y-2.5">
-                ${uniqueMacroCards.map(m => `
-                  <div class="p-3 rounded-xl bg-slate-50/90 border border-slate-100 flex items-center justify-between gap-2">
+                ${uniqueMacroCards.map(m => {
+                  const regionBadgeClass = m.region === '台灣'
+                    ? 'bg-amber-100 text-amber-800'
+                    : (m.region === '全球' ? 'bg-emerald-100 text-emerald-800' : 'bg-[#172b69] text-white');
+                  return `
+                  <div onclick="setMacroRegionFilter('${m.region}'); switchTab('macro');" class="cursor-pointer p-3 rounded-xl bg-slate-50/90 hover:bg-[#f4f6fb] border border-slate-100 hover:border-[#172b69]/40 flex items-center justify-between gap-2 transition group">
                     <div>
                       <div class="flex items-center gap-1.5">
-                        <span class="px-2 py-0.2 rounded text-[10px] font-semibold bg-[#e0e7ff] text-[#172b69]">${m.region}</span>
-                        <span class="text-xs font-bold text-slate-800">${m.name}</span>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold ${regionBadgeClass}">${m.region}</span>
+                        <span class="text-xs font-bold text-slate-800 group-hover:text-[#172b69] transition">${m.name}</span>
                       </div>
                       <div class="text-[11px] text-slate-400 mt-0.5">期別：${m.period}</div>
                     </div>
-                    <div class="text-sm font-bold text-[#172b69] text-right">${m.value}</div>
+                    <div class="flex items-center gap-2">
+                      <div class="text-sm font-bold text-[#172b69] text-right">${m.value}</div>
+                      <span class="text-xs text-slate-300 group-hover:text-[#172b69] transition">↗</span>
+                    </div>
                   </div>
-                `).join('')}
+                `;
+                }).join('')}
               </div>
             </div>
           </div>
 
-          <div class="lg:col-span-7 kpi-card bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-2xs flex flex-col justify-between space-y-4">
+          <div class="kpi-card bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-2xs flex flex-col justify-between space-y-4">
             <div>
               <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-[#172b69]">研究晨報快訊</span>
@@ -2409,13 +2417,16 @@
 
               <div class="mt-4 divide-y divide-slate-100">
                 ${latestNews.map(n => `
-                  <div class="py-3 first:pt-0 last:pb-0">
+                  <div onclick="${n.url ? `window.open('${n.url}', '_blank', 'noopener,noreferrer')` : `switchTab('news')`}" class="cursor-pointer py-3 px-2 -mx-2 rounded-lg hover:bg-slate-50 transition group first:pt-2 last:pb-2">
                     <div class="flex items-center gap-2 text-[11px]">
                       <span class="px-2 py-0.5 rounded-full font-semibold ${n.sentiment === '利多追蹤' ? 'bg-[#172b69] text-white' : (n.sentiment === '風險警示' ? 'bg-rose-50 text-rose-700' : 'bg-slate-100 text-slate-600')}">${n.sentiment}</span>
                       <span class="font-medium text-[#172b69]">${n.tag}</span>
                       <span class="text-slate-400 ml-auto">${n.date}</span>
                     </div>
-                    <div class="mt-1.5 text-sm font-bold text-slate-900 line-clamp-1">${n.title}</div>
+                    <div class="mt-1.5 flex items-center justify-between gap-2">
+                      <div class="text-sm font-bold text-slate-900 group-hover:text-[#172b69] transition line-clamp-1">${n.title}</div>
+                      <span class="text-xs text-slate-300 group-hover:text-[#172b69] shrink-0 transition">↗</span>
+                    </div>
                   </div>
                 `).join('')}
               </div>
@@ -2893,19 +2904,19 @@
             <td class="py-3.5 px-4">
               <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#f4f6fb] text-[#172b69]">${r.period}</span>
             </td>
-            <td class="py-3.5 px-3 text-right font-semibold text-slate-800 tabular-nums">${r.pretaxIncome !== null ? formatNumber(r.pretaxIncome, decimals) : '—'}</td>
+            <td class="py-3.5 px-3 text-right font-semibold text-slate-700 tabular-nums">${r.pretaxIncome !== null ? formatNumber(r.pretaxIncome, decimals) : '—'}</td>
             <td class="py-3.5 px-3 text-right font-bold text-slate-900 tabular-nums">${r.netIncome !== null ? formatNumber(r.netIncome, decimals) : '—'}</td>
-            <td class="py-3.5 px-3 text-right font-semibold text-slate-800 tabular-nums">${r.ocf !== null ? formatNumber(r.ocf, decimals) : '—'}</td>
-            <td class="py-3.5 px-3 text-right font-bold ${r.fcf !== null && r.fcf >= 0 ? 'text-[#172b69]' : 'text-rose-600'} tabular-nums">${r.fcf !== null ? formatNumber(r.fcf, decimals) : '—'}</td>
-            <td class="py-3.5 px-3 text-right font-semibold text-slate-800 tabular-nums">${r.grossMargin !== null ? `${r.grossMargin.toFixed(1)}%` : '—'}</td>
-            <td class="py-3.5 px-3 text-right font-semibold text-slate-800 tabular-nums">${r.opMargin !== null ? `${r.opMargin.toFixed(1)}%` : '—'}</td>
-            <td class="py-3.5 px-3 text-right font-semibold text-slate-800 tabular-nums">${r.currentRatio !== null ? `${r.currentRatio.toFixed(1)}%` : '—'}</td>
-            <td class="py-3.5 px-3 text-right font-semibold text-slate-800 tabular-nums">${r.quickRatio !== null ? `${r.quickRatio.toFixed(1)}%` : '—'}</td>
+            <td class="py-3.5 px-3 text-right font-semibold text-slate-700 tabular-nums">${r.ocf !== null ? formatNumber(r.ocf, decimals) : '—'}</td>
+            <td class="py-3.5 px-3 text-right font-bold ${r.fcf !== null && r.fcf >= 0 ? 'text-slate-900' : 'text-rose-600'} tabular-nums">${r.fcf !== null ? formatNumber(r.fcf, decimals) : '—'}</td>
+            <td class="py-3.5 px-3 text-right font-bold text-slate-900 tabular-nums">${r.grossMargin !== null ? `${r.grossMargin.toFixed(1)}%` : '—'}</td>
+            <td class="py-3.5 px-3 text-right font-semibold text-slate-700 tabular-nums">${r.opMargin !== null ? `${r.opMargin.toFixed(1)}%` : '—'}</td>
+            <td class="py-3.5 px-3 text-right font-semibold text-slate-700 tabular-nums">${r.currentRatio !== null ? `${r.currentRatio.toFixed(1)}%` : '—'}</td>
+            <td class="py-3.5 px-3 text-right font-semibold text-slate-700 tabular-nums">${r.quickRatio !== null ? `${r.quickRatio.toFixed(1)}%` : '—'}</td>
             <td class="py-3.5 px-3 text-right text-slate-600 tabular-nums">${r.debtRatio !== null ? `${r.debtRatio.toFixed(1)}%` : '—'}</td>
-            <td class="py-3.5 px-3 text-right font-bold text-[#172b69] tabular-nums">${r.roe !== null ? `${r.roe.toFixed(1)}%` : '—'}</td>
-            <td class="py-3.5 px-3 text-right font-bold text-slate-900 tabular-nums">${r.eps !== null ? `${r.eps.toFixed(2)}` : '—'}</td>
-            <td class="py-3.5 px-3 text-right font-semibold text-slate-800 tabular-nums">${r.pb !== null && r.pb !== undefined ? `${r.pb.toFixed(1)}` : '—'}</td>
-            <td class="py-3.5 px-3 text-right font-semibold text-slate-800 tabular-nums">${r.pe !== null && r.pe !== undefined ? `${r.pe.toFixed(1)}` : '—'}</td>
+            <td class="py-3.5 px-3 text-right font-bold text-rose-500 bg-rose-50/40 tabular-nums">${r.roe !== null ? `${r.roe.toFixed(1)}%` : '—'}</td>
+            <td class="py-3.5 px-3 text-right font-bold text-rose-500 bg-rose-50/40 tabular-nums">${r.eps !== null ? `${r.eps.toFixed(2)}` : '—'}</td>
+            <td class="py-3.5 px-3 text-right font-bold text-rose-500 bg-rose-50/40 tabular-nums">${r.pb !== null && r.pb !== undefined ? `${r.pb.toFixed(1)}` : '—'}</td>
+            <td class="py-3.5 px-3 text-right font-bold text-rose-500 bg-rose-50/40 tabular-nums">${r.pe !== null && r.pe !== undefined ? `${r.pe.toFixed(1)}` : '—'}</td>
             <td class="py-3.5 px-3 text-right">${tpCellHtml}</td>
             <td class="py-3.5 px-2 text-right">
               <button onclick="deleteFinancialRatioItem('${r.id}')" title="刪除" class="text-slate-300 hover:text-rose-600 transition text-xs px-1">✕</button>
