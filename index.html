@@ -876,6 +876,7 @@
     const ARCHIVE_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSls6_yimDOz3wUMWYrLu8cViqt-WQnhfP_7qphE1HYQTX7r3F8NPPhq3C2exGuhc_WdJTlE_BRiBKl/pub?gid=1999788881&single=true&output=csv";
     const MACRO_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSls6_yimDOz3wUMWYrLu8cViqt-WQnhfP_7qphE1HYQTX7r3F8NPPhq3C2exGuhc_WdJTlE_BRiBKl/pub?gid=149927149&single=true&output=csv";
     const NEWS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSls6_yimDOz3wUMWYrLu8cViqt-WQnhfP_7qphE1HYQTX7r3F8NPPhq3C2exGuhc_WdJTlE_BRiBKl/pub?gid=1366510204&single=true&output=csv";
+    const RATIOS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSls6_yimDOz3wUMWYrLu8cViqt-WQnhfP_7qphE1HYQTX7r3F8NPPhq3C2exGuhc_WdJTlE_BRiBKl/pub?gid=1246074859&single=true&output=csv";
 
     const FALLBACK_QUARTERLY = [
       { ticker: "2317.TW", name: "鴻海", market: "台股", sector: "電子代工", period: "2024 Q3", revenue: 18570 },
@@ -1015,6 +1016,21 @@
       return isNaN(parsed) ? null : parsed;
     }
 
+    function parseTargetPricesStr(rawStr) {
+      if (!rawStr) return [];
+      return String(rawStr)
+        .split(/[;；\n]+/)
+        .map(part => {
+          const idx = part.search(/[:：]/);
+          if (idx === -1) return null;
+          const source = part.slice(0, idx).trim();
+          const price = parseRevenueNumber(part.slice(idx + 1));
+          if (!source || price === null) return null;
+          return { source, price };
+        })
+        .filter(Boolean);
+    }
+
     // =========================================================================
     // 4. CSV DATA FETCHING & INITIALIZATION
     // =========================================================================
@@ -1041,12 +1057,13 @@
       }
 
       try {
-        const [qRows, mRows, aRows, macroRows, newsRows] = await Promise.all([
+        const [qRows, mRows, aRows, macroRows, newsRows, ratioRows] = await Promise.all([
           fetchCsv(QUARTERLY_CSV_URL).catch(() => []),
           fetchCsv(MONTHLY_CSV_URL).catch(() => []),
           fetchCsv(ARCHIVE_CSV_URL).catch(() => []),
           fetchCsv(MACRO_CSV_URL).catch(() => []),
-          fetchCsv(NEWS_CSV_URL).catch(() => [])
+          fetchCsv(NEWS_CSV_URL).catch(() => []),
+          fetchCsv(RATIOS_CSV_URL).catch(() => [])
         ]);
 
         // 1. Quarterly Revenue
@@ -1131,6 +1148,35 @@
           if (sheetNews.length > 0) {
             const localOnly = state.newsItems.filter(r => !String(r.id).startsWith('sheet-news-') && !String(r.id).startsWith('n-'));
             state.newsItems = [...sheetNews, ...localOnly];
+          }
+        }
+
+        // 6. Merge Backend Financial Ratios & Target Prices if available
+        if (ratioRows && ratioRows.length > 0) {
+          const sheetRatios = ratioRows
+            .filter(r => r.company && r.period)
+            .map((r, idx) => ({
+              id: `sheet-rat-${idx}`,
+              company: String(r.company).trim(),
+              period: String(r.period).trim(),
+              pretaxIncome: parseRevenueNumber(r.pretaxIncome),
+              netIncome: parseRevenueNumber(r.netIncome),
+              ocf: parseRevenueNumber(r.ocf),
+              fcf: parseRevenueNumber(r.fcf),
+              grossMargin: parseRevenueNumber(r.grossMargin),
+              opMargin: parseRevenueNumber(r.opMargin),
+              currentRatio: parseRevenueNumber(r.currentRatio),
+              quickRatio: parseRevenueNumber(r.quickRatio),
+              debtRatio: parseRevenueNumber(r.debtRatio),
+              roe: parseRevenueNumber(r.roe),
+              eps: parseRevenueNumber(r.eps),
+              pb: parseRevenueNumber(r.pb),
+              pe: parseRevenueNumber(r.pe),
+              targetPrices: parseTargetPricesStr(r.targetPrices)
+            }));
+          if (sheetRatios.length > 0) {
+            const localOnly = state.financialRatios.filter(r => !String(r.id).startsWith('sheet-rat-') && !String(r.id).startsWith('rat-'));
+            state.financialRatios = [...sheetRatios, ...localOnly];
           }
         }
 
