@@ -384,7 +384,7 @@
           </div>
         </div>
 
-        <div id="quarterlyComboChartContainer" class="w-full overflow-x-auto"></div>
+        <div id="quarterlyComboChartContainer" class="w-full overflow-x-auto min-h-[210px]"></div>
         <div id="quarterlyMiniCardsStrip" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
       </div>
 
@@ -401,10 +401,10 @@
           </div>
         </div>
 
-        <div id="ratioSummaryCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        <div id="ratioSummaryCards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
 
-        <div class="overflow-x-auto rounded-xl border border-slate-200">
-          <table class="w-full text-left border-collapse min-w-[880px]">
+        <div class="overflow-x-auto rounded-xl border border-slate-200/90">
+          <table class="w-full text-left border-collapse min-w-[780px]">
             <thead>
               <tr class="bg-[#f4f6fa] border-b border-slate-200 text-xs font-semibold text-slate-600">
                 <th class="py-3 px-4">季度</th>
@@ -421,79 +421,98 @@
                 <th class="py-3 px-3 text-right">EPS</th>
               </tr>
             </thead>
-            <tbody id="financialRatioTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+            <tbody id="financialRatioTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
           </table>
         </div>
       </div>
 
-      <!-- Sub-Branch: 月營收 (Monthly Revenue Detail - Always visible for continuous scrolling) -->
+      <!-- Sub-Branch: 月營收 (Monthly Revenue Detail inside 個股 / 自選股) -->
       <div id="branchMonthlySection" class="space-y-5">
-        <div class="chart-card bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-7 shadow-2xs space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div id="monthlyPanelContainer" class="space-y-5">
+          <div class="chart-card bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-7 shadow-2xs space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 class="text-lg sm:text-xl font-bold text-slate-900">台股月營收動能追蹤</h2>
+                  <select id="monthlyCompanySelect" onchange="onMonthlyCompanyChange(this.value)" class="px-3.5 py-1.5 rounded-full border border-slate-200 bg-white text-xs sm:text-sm font-bold text-[#172b69] focus:outline-none"></select>
+                </div>
+                <p id="monthlySelectorSummary" class="text-xs text-slate-500 mt-1">—</p>
+              </div>
+              <select id="monthlyChartMetric" onchange="renderMonthlyView()" class="px-3.5 py-1.5 rounded-full border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-slate-800">
+                <option value="revenue">單月營收金額（億元）</option>
+                <option value="mom">單月月增率 (MoM %)</option>
+                <option value="yoy">單月年增率 (YoY %)</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+                <div class="flex items-center justify-between gap-1.5">
+                  <span class="text-xs text-slate-500">最新單月營收（億元）</span>
+                  <span id="mKpiLatestHighBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#172b69] text-white whitespace-nowrap">▲ 創歷史新高</span>
+                </div>
+                <div id="mKpiLatestRev" class="mt-1.5 text-2xl font-bold text-slate-900">—</div>
+                <div id="mKpiLatestSub" class="mt-1 text-[11px] text-slate-400">—</div>
+              </div>
+              <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+                <div class="text-xs text-slate-500">單月月增率 (MoM)</div>
+                <div id="mKpiMoM" class="mt-1.5 text-2xl font-bold text-emerald-700">—</div>
+                <div id="mKpiMoMSub" class="mt-1 text-[11px] text-slate-400">—</div>
+              </div>
+              <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+                <div class="text-xs text-slate-500">單月年增率 (YoY)</div>
+                <div id="mKpiYoY" class="mt-1.5 text-2xl font-bold text-amber-600">—</div>
+                <div id="mKpiYoYSub" class="mt-1 text-[11px] text-slate-400">與去年同月相比</div>
+              </div>
+              <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+                <div class="text-xs text-slate-500">近 12 個月累計營收</div>
+                <div id="mKpi12MSum" class="mt-1.5 text-2xl font-bold text-slate-900">—</div>
+                <div id="mKpi12MSub" class="mt-1 text-[11px] text-slate-400">—</div>
+              </div>
+            </div>
+
             <div>
               <div class="flex items-center gap-2">
-                <h2 class="text-lg sm:text-xl font-bold text-slate-900">台股月營收動能追蹤</h2>
-                <select id="monthlyCompanySelect" onchange="onMonthlyCompanyChange(this.value)" class="px-3.5 py-1.5 rounded-full border border-slate-200 bg-white text-xs sm:text-sm font-bold text-[#172b69] focus:outline-none"></select>
+                <span id="mChartCompanyName" class="text-base font-bold text-slate-900">—</span>
+                <span id="mChartCompanyTicker" class="text-xs text-slate-400">—</span>
               </div>
-              <p id="monthlySelectorSummary" class="text-xs text-slate-500 mt-1">—</p>
-            </div>
-            <select id="monthlyChartMetric" onchange="renderMonthlyView()" class="px-3.5 py-1.5 rounded-full border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-slate-800">
-              <option value="revenue">單月營收金額（億元）</option>
-              <option value="mom">單月月增率 (MoM %)</option>
-              <option value="yoy">單月年增率 (YoY %)</option>
-            </select>
-          </div>
-
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-            <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
-              <div class="text-xs text-slate-500">最新單月營收（億元）</div>
-              <div id="mKpiLatestRev" class="mt-1.5 text-2xl font-bold text-slate-900">—</div>
-              <div id="mKpiLatestSub" class="mt-1 text-[11px] text-slate-400">—</div>
-            </div>
-            <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
-              <div class="text-xs text-slate-500">單月月增率 (MoM)</div>
-              <div id="mKpiMoM" class="mt-1.5 text-2xl font-bold text-[#172b69]">—</div>
-              <div id="mKpiMoMSub" class="mt-1 text-[11px] text-slate-400">—</div>
-            </div>
-            <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
-              <div class="text-xs text-slate-500">單月年增率 (YoY)</div>
-              <div id="mKpiYoY" class="mt-1.5 text-2xl font-bold text-amber-700">—</div>
-              <div class="mt-1 text-[11px] text-slate-400">與去年同月相比</div>
-            </div>
-            <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
-              <div class="text-xs text-slate-500">近 12 個月累計營收</div>
-              <div id="mKpi12MSum" class="mt-1.5 text-2xl font-bold text-slate-900">—</div>
-              <div id="mKpi12MSub" class="mt-1 text-[11px] text-slate-400">—</div>
+              <div class="mt-1 text-right text-xs text-slate-500">單位：億元</div>
+              <div id="monthlyComboChartContainer" class="mt-3 w-full overflow-x-auto"></div>
             </div>
           </div>
 
-          <div>
-            <div class="flex items-center gap-2">
-              <span id="mChartCompanyName" class="text-base font-bold text-slate-900">—</span>
-              <span id="mChartCompanyTicker" class="text-xs text-slate-400">—</span>
+          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[620px]">
+                <thead>
+                  <tr class="bg-[#f4f6fa] border-b border-slate-200 text-xs font-semibold text-slate-600">
+                    <th class="py-3.5 px-6">月份</th>
+                    <th class="py-3.5 px-4 text-right">單月營收（億元）</th>
+                    <th class="py-3.5 px-4 text-right">月增率 (MoM)</th>
+                    <th class="py-3.5 px-4 text-right">年增率 (YoY)</th>
+                    <th class="py-3.5 px-6">表現標記</th>
+                  </tr>
+                </thead>
+                <tbody id="monthlyTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+              </table>
             </div>
-            <div class="mt-1 text-right text-xs text-slate-500">單位：億元</div>
-            <div id="monthlyComboChartContainer" class="mt-3 w-full overflow-x-auto"></div>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[620px]">
-              <thead>
-                <tr class="bg-[#f4f6fa] border-b border-slate-200 text-xs font-semibold text-slate-600">
-                  <th class="py-3.5 px-6">月份</th>
-                  <th class="py-3.5 px-4 text-right">單月營收（億元）</th>
-                  <th class="py-3.5 px-4 text-right">月增率 (MoM)</th>
-                  <th class="py-3.5 px-4 text-right">年增率 (YoY)</th>
-                  <th class="py-3.5 px-6">表現標記</th>
-                </tr>
-              </thead>
-              <tbody id="monthlyTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
-            </table>
           </div>
         </div>
       </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2B: 獨立月營收分頁 (Standalone Monthly Revenue Tab)             -->
+    <!-- ===================================================================== -->
+    <section id="view-monthly" class="hidden space-y-7">
+      <div>
+        <div class="w-9 h-1 bg-[#172b69] rounded-full mb-4"></div>
+        <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">月營收</h1>
+        <p class="mt-2.5 text-sm sm:text-base text-slate-500">
+          自由切換追蹤的台股公司，檢視最新單月營收、月增率、年增率與近 12 個月趨勢。
+        </p>
+      </div>
+      <div id="standaloneMonthlySlot" class="space-y-5"></div>
     </section>
 
     <!-- ===================================================================== -->
@@ -826,6 +845,7 @@
       draggedTicker: null,
       draggedSector: null,
       selectedMonthlyTicker: '',
+      isStandaloneMonthlyPage: false,
       archiveReports: [],
       archiveFilterSector: 'ALL',
       archiveFilterCompany: 'ALL',
@@ -1101,7 +1121,7 @@
         quarterly: 'view-quarterly',
         compare: 'view-quarterly',
         ratios: 'view-quarterly',
-        monthly: 'view-quarterly',
+        monthly: 'view-monthly',
         archive: 'view-archive',
         macro: 'view-macro',
         news: 'view-news'
@@ -1119,15 +1139,22 @@
       if (tabName === 'all_companies') {
         state.companyScopeMode = 'all';
         state.companySubBranch = 'overview';
+        state.isStandaloneMonthlyPage = false;
       } else if (tabName === 'quarterly') {
         state.companyScopeMode = 'watchlist';
         state.companySubBranch = 'overview';
+        state.isStandaloneMonthlyPage = false;
       } else if (tabName === 'compare') {
         state.companySubBranch = 'compare';
+        state.isStandaloneMonthlyPage = false;
       } else if (tabName === 'ratios') {
         state.companySubBranch = 'ratios';
+        state.isStandaloneMonthlyPage = false;
       } else if (tabName === 'monthly') {
         state.companySubBranch = 'monthly';
+        state.isStandaloneMonthlyPage = true;
+      } else {
+        state.isStandaloneMonthlyPage = false;
       }
 
       const activeNavKey = (['all_companies', 'quarterly', 'compare', 'ratios'].includes(tabName))
@@ -1147,22 +1174,15 @@
         updateCompanyScopeAndBranchUI();
         renderQuarterlyView();
         renderMonthlyView();
-        if (tabName === 'monthly') {
-          setTimeout(() => {
-            const el = document.getElementById('branchMonthlySection');
-            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }, 60);
-        }
-      } else {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (activeViewId === 'view-monthly') {
+        renderMonthlyView();
       }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function setCompanySubBranch(branchName) {
       state.companySubBranch = branchName;
-      if (branchName === 'monthly' && state.selectedCompanyTicker) {
-        state.selectedMonthlyTicker = state.selectedCompanyTicker;
-      }
+      state.isStandaloneMonthlyPage = false;
       updateCompanyScopeAndBranchUI();
       renderQuarterlyView();
       renderMonthlyView();
@@ -1194,11 +1214,11 @@
       if (subEl) {
         subEl.classList.toggle('hidden', !isWatchlist);
         subEl.textContent = isWatchlist
-          ? '建立專屬自選股清單並自訂名稱，集中追蹤最關注的重點公司（同時支援台股與美股混合顯示）。'
+          ? '建立專屬自選股清單並自訂名稱，分開追蹤台股（億元）與美股（億美元）重點關注公司。'
           : '';
       }
       if (wlBar) wlBar.classList.toggle('hidden', !isWatchlist);
-      if (marketPillGroup) marketPillGroup.classList.toggle('hidden', isWatchlist);
+      if (marketPillGroup) marketPillGroup.classList.remove('hidden');
       if (listBtn) {
         listBtn.innerHTML = `
           <svg class="w-3.5 h-3.5 text-[#172b69]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -1281,7 +1301,7 @@
 
     function selectCompanyForDetail(ticker) {
       state.selectedCompanyTicker = ticker;
-      state.selectedMonthlyTicker = ticker;
+      state.isStandaloneMonthlyPage = false;
       renderQuarterlyView();
       renderMonthlyView();
     }
@@ -1615,18 +1635,21 @@
       const renameBtn = document.getElementById('btnRenameWatchlist');
       const manageBtn = document.getElementById('btnManageWatchlistStocks');
       if (!tabsEl) return;
+      const allCount = new Set(state.quarterlyRaw.filter(r => r.market === state.market).map(r => r.ticker)).size;
+      const tickerMarketMap = {};
+      state.quarterlyRaw.forEach(r => { tickerMarketMap[r.ticker] = r.market || '台股'; });
 
-      const allCount = new Set(state.quarterlyRaw.map(r => r.ticker)).size;
       const tabsHtml = [
         ...state.watchlists.map(wl => {
           const isAct = state.activeWatchlistId === wl.id;
+          const mktCount = wl.tickers.filter(t => (tickerMarketMap[t] || '台股') === state.market).length;
           return `
             <button type="button" onclick="setActiveWatchlist('${wl.id}')" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm transition ${
               isAct
                 ? 'bg-[#172b69] text-white font-bold shadow-2xs'
                 : 'bg-white border border-slate-200 text-slate-700 hover:border-[#172b69]'
             }">
-              ★ ${wl.name} <span class="opacity-80">(${wl.tickers.length})</span>
+              ★ ${wl.name} <span class="opacity-80">(${mktCount})</span>
             </button>
           `;
         }),
@@ -1635,7 +1658,7 @@
             ? 'bg-slate-800 text-white font-bold shadow-2xs'
             : 'bg-white border border-slate-200 text-slate-500 hover:border-slate-400'
         }">
-          全部股票 (${allCount})
+          全部${state.market} (${allCount})
         </button>`
       ].join('');
 
@@ -1652,11 +1675,11 @@
       if (pickerDrawer && !pickerDrawer.classList.contains('hidden') && checkboxesEl) {
         const curWl = state.watchlists.find(w => w.id === state.activeWatchlistId);
         if (pickerTitleEl && curWl) {
-          pickerTitleEl.textContent = `勾選要加入「${curWl.name}」的關注股票（點選立即加入下方清單）：`;
+          pickerTitleEl.textContent = `勾選要加入「${curWl.name}」的${state.market}關注股票（點選立即加入下方清單）：`;
         }
         const uniqueStocks = [];
         const seen = new Set();
-        state.quarterlyRaw.forEach(r => {
+        state.quarterlyRaw.filter(r => r.market === state.market).forEach(r => {
           if (!seen.has(r.ticker)) {
             seen.add(r.ticker);
             const sectors = getCompanySectorsList(r.ticker, r.sector);
@@ -1723,18 +1746,14 @@
       const isWatchlist = state.companyScopeMode === 'watchlist';
       if (isWatchlist) renderWatchlistBar();
 
-      let scopeRows = [...state.quarterlyRaw];
-      if (isWatchlist) {
-        if (state.activeWatchlistId !== 'ALL') {
-          const curWl = state.watchlists.find(w => w.id === state.activeWatchlistId);
-          const allowedTickers = curWl ? curWl.tickers : [];
-          scopeRows = scopeRows.filter(r => allowedTickers.includes(r.ticker));
-        }
-      } else {
-        scopeRows = scopeRows.filter(r => r.market === state.market);
+      let scopeRows = state.quarterlyRaw.filter(r => r.market === state.market);
+      if (isWatchlist && state.activeWatchlistId !== 'ALL') {
+        const curWl = state.watchlists.find(w => w.id === state.activeWatchlistId);
+        const allowedTickers = curWl ? curWl.tickers : [];
+        scopeRows = scopeRows.filter(r => allowedTickers.includes(r.ticker));
       }
 
-      const quarters = Array.from(new Set((scopeRows.length > 0 ? scopeRows : state.quarterlyRaw).map(r => r.period)))
+      const quarters = Array.from(new Set((scopeRows.length > 0 ? scopeRows : state.quarterlyRaw.filter(r => r.market === state.market)).map(r => r.period)))
         .sort((a, b) => parseQuarterValue(a) - parseQuarterValue(b));
 
       if (!state.selectedQuarter || !quarters.includes(state.selectedQuarter)) {
@@ -1943,14 +1962,22 @@
           kpiFastSubEl.textContent = `${state.selectedQuarter} 季增 ${formatPct(topQ.qoq)}`;
         } else {
           kpiFastNameEl.textContent = '—';
-          kpiFastSubEl.textContent = '尚無最新月營收數據';
+          kpiFastSubEl.textContent = '尚無數據';
         }
       }
 
-      // 確保選取一檔預設檢視公司
-      if (!state.selectedCompanyTicker || !companyCards.some(c => c.ticker === state.selectedCompanyTicker)) {
-        state.selectedCompanyTicker = companyCards[0]?.ticker || tickers[0] || '';
+      // 確保選取一檔預設檢視公司（若目前自選清單為空則不預設其他公司）
+      if (companyCards.length === 0) {
+        state.selectedCompanyTicker = '';
+      } else if (!state.selectedCompanyTicker || !companyCards.some(c => c.ticker === state.selectedCompanyTicker)) {
+        state.selectedCompanyTicker = companyCards[0].ticker;
       }
+
+      const hasActiveCompany = Boolean(state.selectedCompanyTicker);
+      ['quarterly-trend-section', 'companyRatioDetailCard', 'branchMonthlySection'].forEach(secId => {
+        const secEl = document.getElementById(secId);
+        if (secEl) secEl.classList.toggle('hidden', !hasActiveCompany);
+      });
 
       const hintEl = document.getElementById('branchSelectedCompanyHint');
       const activeCompObj = companyCards.find(c => c.ticker === state.selectedCompanyTicker);
@@ -2033,45 +2060,57 @@
     function renderComboSvgChart(containerId, items, activeIdx = -1) {
       const container = document.getElementById(containerId);
       if (!container) return;
-      if (!items || items.length === 0) {
+      if (!Array.isArray(items) || items.length === 0) {
         container.innerHTML = `<div class="py-10 text-center text-xs text-slate-400">尚無足夠歷史數據繪製圖表</div>`;
         return;
       }
 
       const width = 760;
       const height = 240;
-      const padL = 52;
-      const padR = 24;
-      const padT = 28;
+      const padL = 56;
+      const padR = 28;
+      const padT = 32;
       const padB = 34;
       const plotW = width - padL - padR;
       const plotH = height - padT - padB;
 
-      const validVals = items.map(d => d.value).filter(v => v !== null && !isNaN(v));
-      const maxVal = validVals.length > 0 ? Math.max(...validVals, 0) : 100;
-      const minVal = validVals.length > 0 ? Math.min(...validVals, 0) : 0;
-      const span = Math.max(maxVal - minVal, 1);
+      const validVals = items
+        .map(d => Number(d.value))
+        .filter(v => !isNaN(v) && isFinite(v));
+
+      let maxVal = validVals.length > 0 ? Math.max(...validVals, 0) : 100;
+      let minVal = validVals.length > 0 ? Math.min(...validVals, 0) : 0;
+      if (maxVal === minVal) {
+        maxVal = maxVal > 0 ? maxVal * 1.2 : 10;
+        minVal = minVal < 0 ? minVal * 1.2 : 0;
+      }
+      const span = Math.max(maxVal - minVal, 1e-6);
 
       const stepX = plotW / items.length;
-      const barW = Math.min(38, stepX * 0.48);
-      const zeroY = padT + ((maxVal - 0) / span) * plotH;
+      const barW = Math.min(72, Math.max(16, stepX * 0.78));
+      const zeroY = Math.max(padT, Math.min(height - padB, padT + ((maxVal - 0) / span) * plotH));
 
       const points = [];
       const barsHtml = items.map((d, idx) => {
         const cx = padL + idx * stepX + stepX / 2;
-        if (d.value === null || isNaN(d.value)) {
-          return `<text x="${cx}" y="${height - 10}" text-anchor="middle" font-size="11" fill="#64748b">${d.label}</text>`;
+        const numVal = Number(d.value);
+        if (d.value === null || d.value === undefined || isNaN(numVal) || !isFinite(numVal)) {
+          return `
+            <text x="${cx}" y="${height - 10}" text-anchor="middle" font-size="11" fill="#64748b">${d.label}</text>
+            <text x="${cx}" y="${zeroY - 8}" text-anchor="middle" font-size="11" fill="#94a3b8">${d.displayValue || '—'}</text>
+          `;
         }
-        const yVal = padT + ((maxVal - d.value) / span) * plotH;
+        const yVal = padT + ((maxVal - numVal) / span) * plotH;
         const barY = Math.min(yVal, zeroY);
         const barH = Math.max(Math.abs(zeroY - yVal), 4);
-        points.push(`${cx},${yVal}`);
+        points.push(`${cx.toFixed(1)},${yVal.toFixed(1)}`);
 
         const fill = idx === activeIdx ? '#172b69' : (d.isHigh ? '#8ea2d1' : '#cbd5e1');
+        const safeDisp = String(d.displayValue ?? '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         return `
-          <rect x="${cx - barW / 2}" y="${barY}" width="${barW}" height="${barH}" rx="4" fill="${fill}"></rect>
-          <text x="${cx}" y="${barY - 6}" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">${d.displayValue}</text>
-          <text x="${cx}" y="${height - 10}" text-anchor="middle" font-size="11" fill="#64748b">${d.label}</text>
+          <rect x="${(cx - barW / 2).toFixed(1)}" y="${barY.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="4" fill="${fill}"></rect>
+          <text x="${cx.toFixed(1)}" y="${Math.max(14, barY - 6).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">${safeDisp}</text>
+          <text x="${cx.toFixed(1)}" y="${height - 10}" text-anchor="middle" font-size="11" fill="#64748b">${d.label}</text>
         `;
       }).join('');
 
@@ -2081,7 +2120,7 @@
 
       container.innerHTML = `
         <svg viewBox="0 0 ${width} ${height}" class="w-full h-auto min-w-[540px]">
-          <line x1="${padL}" y1="${zeroY}" x2="${width - padR}" y2="${zeroY}" stroke="#e2e8f0" stroke-width="1"></line>
+          <line x1="${padL}" y1="${zeroY.toFixed(1)}" x2="${width - padR}" y2="${zeroY.toFixed(1)}" stroke="#e2e8f0" stroke-width="1"></line>
           ${barsHtml}
           ${lineHtml}
         </svg>
@@ -2089,66 +2128,86 @@
     }
 
     function renderQuarterlyDetailChart() {
-      const ticker = state.selectedCompanyTicker;
-      const rows = state.quarterlyRaw
-        .filter(r => r.ticker === ticker)
-        .sort((a, b) => parseQuarterValue(a.period) - parseQuarterValue(b.period));
-      const sample = rows[rows.length - 1] || {};
-      const unit = sample.market === '美股' ? '億美元' : '億元';
-      const decimals = sample.market === '美股' ? 1 : 0;
+      try {
+        const ticker = state.selectedCompanyTicker;
+        if (!ticker) return;
 
-      const nameEl = document.getElementById('detailCompanyName');
-      const tickerEl = document.getElementById('detailCompanyTicker');
-      const marketTagEl = document.getElementById('detailMarketTag');
-      const sectorTagEl = document.getElementById('detailSectorTag');
-      const unitEl = document.getElementById('detailUnitLabel');
-      const legendUnitEl = document.getElementById('detailLegendUnit');
+        const rows = state.quarterlyRaw
+          .filter(r => r.ticker === ticker)
+          .sort((a, b) => parseQuarterValue(a.period) - parseQuarterValue(b.period));
 
-      if (nameEl) nameEl.textContent = sample.name || '—';
-      if (tickerEl) tickerEl.textContent = sample.ticker || '—';
-      if (marketTagEl) marketTagEl.textContent = sample.market || '台股';
-      if (sectorTagEl) sectorTagEl.textContent = getCompanySectorsList(ticker, sample.sector).join('、');
-      if (unitEl) unitEl.textContent = `單位：${unit}`;
-      if (legendUnitEl) legendUnitEl.textContent = `單位：${unit}`;
+        if (!rows || rows.length === 0) return;
 
-      const metric = document.getElementById('quarterlyChartMetric')?.value || 'revenue';
-      const recent5 = rows.slice(-5);
+        const sample = rows[rows.length - 1] || {};
+        const unit = sample.market === '美股' ? '億美元' : '億元';
+        const decimals = sample.market === '美股' ? 1 : 0;
 
-      const chartItems = recent5.map(r => {
-        const pyRow = rows.find(x => x.period === getPreviousQuarterStr(r.period, 4));
-        const pqRow = rows.find(x => x.period === getPreviousQuarterStr(r.period, 1));
-        const yoy = (r.revenue !== null && pyRow && pyRow.revenue) ? ((r.revenue - pyRow.revenue) / Math.abs(pyRow.revenue)) * 100 : null;
-        const qoq = (r.revenue !== null && pqRow && pqRow.revenue) ? ((r.revenue - pqRow.revenue) / Math.abs(pqRow.revenue)) * 100 : null;
-        const prior = rows.filter(x => parseQuarterValue(x.period) < parseQuarterValue(r.period) && x.revenue !== null);
-        const isHigh = r.revenue !== null && prior.length > 0 && r.revenue > Math.max(...prior.map(x => x.revenue));
+        const nameEl = document.getElementById('detailCompanyName');
+        const tickerEl = document.getElementById('detailCompanyTicker');
+        const marketTagEl = document.getElementById('detailMarketTag');
+        const sectorTagEl = document.getElementById('detailSectorTag');
+        const unitEl = document.getElementById('detailUnitLabel');
+        const legendUnitEl = document.getElementById('detailLegendUnit');
 
-        let val = r.revenue;
-        let disp = formatNumber(r.revenue, decimals);
-        if (metric === 'yoy') {
-          val = yoy;
-          disp = formatPct(yoy);
-        } else if (metric === 'qoq') {
-          val = qoq;
-          disp = formatPct(qoq);
-        }
-        return { label: r.period, value: val, displayValue: disp, isHigh, revenue: r.revenue, yoy, qoq };
-      });
+        if (nameEl) nameEl.textContent = sample.name || '—';
+        if (tickerEl) tickerEl.textContent = sample.ticker || '—';
+        if (marketTagEl) marketTagEl.textContent = sample.market || '台股';
+        if (sectorTagEl) sectorTagEl.textContent = getCompanySectorsList(ticker, sample.sector).join('、');
+        if (unitEl) unitEl.textContent = `單位：${unit}`;
+        if (legendUnitEl) legendUnitEl.textContent = `單位：${unit}`;
 
-      const activeIdx = chartItems.findIndex(x => x.label === state.selectedQuarter);
-      renderComboSvgChart('quarterlyComboChartContainer', chartItems, activeIdx >= 0 ? activeIdx : chartItems.length - 1);
+        const metric = document.getElementById('quarterlyChartMetric')?.value || 'revenue';
+        const recent5 = rows.slice(-5);
 
-      const stripEl = document.getElementById('quarterlyMiniCardsStrip');
-      if (stripEl) {
-        stripEl.innerHTML = chartItems.map(item => `
-          <div class="rounded-xl border ${item.label === state.selectedQuarter ? 'border-[#172b69] bg-[#f4f6fb]/70' : 'border-slate-200 bg-white'} p-3">
-            <div class="text-[11px] font-semibold text-slate-500">${item.label}</div>
-            <div class="mt-1 text-sm font-bold text-slate-900">${formatNumber(item.revenue, decimals)} <span class="text-[11px] font-normal text-slate-400">${unit}</span></div>
-            <div class="mt-1 flex items-center justify-between text-[11px]">
-              <span class="text-slate-500">年增 ${formatPct(item.yoy)}</span>
-              <span class="text-slate-500">季增 ${formatPct(item.qoq)}</span>
+        const chartItems = recent5.map(r => {
+          const pyStr = getPreviousQuarterStr(r.period, 4);
+          const pqStr = getPreviousQuarterStr(r.period, 1);
+          const pyRow = rows.find(x => x.period === pyStr);
+          const pqRow = rows.find(x => x.period === pqStr);
+
+          const yoy = (r.revenue !== null && r.revenue !== undefined && pyRow && pyRow.revenue !== null && pyRow.revenue !== 0)
+            ? ((r.revenue - pyRow.revenue) / Math.abs(pyRow.revenue)) * 100
+            : null;
+          const qoq = (r.revenue !== null && r.revenue !== undefined && pqRow && pqRow.revenue !== null && pqRow.revenue !== 0)
+            ? ((r.revenue - pqRow.revenue) / Math.abs(pqRow.revenue)) * 100
+            : null;
+
+          const prior = rows.filter(x => parseQuarterValue(x.period) < parseQuarterValue(r.period) && x.revenue !== null && x.revenue !== undefined);
+          const isHigh = r.revenue !== null && r.revenue !== undefined && prior.length > 0 && r.revenue > Math.max(...prior.map(x => x.revenue));
+
+          let val = r.revenue;
+          let disp = formatNumber(r.revenue, decimals);
+          if (metric === 'yoy') {
+            val = yoy;
+            disp = formatPct(yoy);
+          } else if (metric === 'qoq') {
+            val = qoq;
+            disp = formatPct(qoq);
+          }
+          return { label: r.period, value: val, displayValue: disp, isHigh, revenue: r.revenue, yoy, qoq };
+        });
+
+        const activeIdx = chartItems.findIndex(x => x.label === state.selectedQuarter);
+        renderComboSvgChart('quarterlyComboChartContainer', chartItems, activeIdx >= 0 ? activeIdx : chartItems.length - 1);
+
+        const stripEl = document.getElementById('quarterlyMiniCardsStrip');
+        if (stripEl) {
+          stripEl.innerHTML = chartItems.map(item => `
+            <div class="rounded-xl border ${item.label === state.selectedQuarter ? 'border-[#172b69] bg-[#f4f6fb]/70' : 'border-slate-200 bg-white'} p-3">
+              <div class="text-[11px] font-semibold text-slate-500">${item.label}</div>
+              <div class="mt-1 text-sm font-bold text-slate-900">${formatNumber(item.revenue, decimals)} <span class="text-[11px] font-normal text-slate-400">${unit}</span></div>
+              <div class="mt-1 flex items-center justify-between text-[11px]">
+                <span class="text-slate-500">年增 ${formatPct(item.yoy)}</span>
+                <span class="text-slate-500">季增 ${formatPct(item.qoq)}</span>
+              </div>
             </div>
-          </div>
-        `).join('');
+          `).join('');
+        }
+      } catch (err) {
+        const container = document.getElementById('quarterlyComboChartContainer');
+        if (container) {
+          container.innerHTML = `<div class="py-8 text-center text-xs text-rose-500">季趨勢圖表渲染發生錯誤：${err.message}</div>`;
+        }
       }
     }
 
@@ -2166,6 +2225,7 @@
 
     function renderFinancialRatios() {
       const ticker = state.selectedCompanyTicker;
+      if (!ticker) return;
       const sample = state.quarterlyRaw.find(r => r.ticker === ticker) || {};
       const compName = sample.name || ticker || '—';
       const unit = sample.market === '美股' ? '億美元' : '億元';
@@ -2292,36 +2352,54 @@
     // =========================================================================
     function onMonthlyCompanyChange(ticker) {
       state.selectedMonthlyTicker = ticker;
-      state.selectedCompanyTicker = ticker;
       renderMonthlyView();
     }
 
     function renderMonthlyView() {
+      const panelEl = document.getElementById('monthlyPanelContainer');
+      const branchSlot = document.getElementById('branchMonthlySection');
+      const standaloneSlot = document.getElementById('standaloneMonthlySlot');
+      const isStandalone = Boolean(state.isStandaloneMonthlyPage);
+
+      if (panelEl && branchSlot && standaloneSlot) {
+        if (isStandalone) {
+          if (panelEl.parentElement !== standaloneSlot) standaloneSlot.appendChild(panelEl);
+        } else {
+          if (panelEl.parentElement !== branchSlot) branchSlot.appendChild(panelEl);
+        }
+      }
+
       const tickers = Array.from(new Set(state.monthlyRaw.map(r => r.ticker)));
-      if (!state.selectedMonthlyTicker || !tickers.includes(state.selectedMonthlyTicker)) {
-        state.selectedMonthlyTicker = tickers.includes(state.selectedCompanyTicker)
-          ? state.selectedCompanyTicker
-          : (tickers[0] || '');
-      }
-
       const selectEl = document.getElementById('monthlyCompanySelect');
+
       if (selectEl) {
-        selectEl.innerHTML = tickers.map(t => {
-          const s = state.monthlyRaw.find(r => r.ticker === t);
-          return `<option value="${t}" ${t === state.selectedMonthlyTicker ? 'selected' : ''}>${s?.name || t} (${t})</option>`;
-        }).join('');
+        selectEl.classList.toggle('hidden', !isStandalone);
       }
 
-      const rows = state.monthlyRaw
-        .filter(r => r.ticker === state.selectedMonthlyTicker)
-        .sort((a, b) => a.month.localeCompare(b.month));
+      let targetTicker = '';
+      if (isStandalone) {
+        if (!state.selectedMonthlyTicker || !tickers.includes(state.selectedMonthlyTicker)) {
+          state.selectedMonthlyTicker = tickers[0] || '';
+        }
+        targetTicker = state.selectedMonthlyTicker;
+        if (selectEl) {
+          selectEl.innerHTML = tickers.map(t => {
+            const s = state.monthlyRaw.find(r => r.ticker === t);
+            return `<option value="${t}" ${t === targetTicker ? 'selected' : ''}>${s?.name || t} (${t})</option>`;
+          }).join('');
+        }
+      } else {
+        targetTicker = state.selectedCompanyTicker || '';
+      }
 
-      const sample = rows[rows.length - 1] || {};
-      const prevRow = rows.length >= 2 ? rows[rows.length - 2] : null;
-      const lastYearMonth = sample.month
-        ? `${parseInt(sample.month.slice(0, 4), 10) - 1}${sample.month.slice(4)}`
-        : '';
-      const prevYearRow = rows.find(r => r.month === lastYearMonth);
+      const rows = targetTicker
+        ? state.monthlyRaw.filter(r => r.ticker === targetTicker).sort((a, b) => a.month.localeCompare(b.month))
+        : [];
+      const sample = rows.length > 0 ? rows[rows.length - 1] : {};
+      const prevRow = rows.length > 1 ? rows[rows.length - 2] : null;
+      const prevYearRow = sample.month
+        ? rows.find(x => x.month === `${parseInt(sample.month.slice(0, 4), 10) - 1}${sample.month.slice(4)}`)
+        : null;
 
       const mom = (sample.revenue && prevRow && prevRow.revenue)
         ? ((sample.revenue - prevRow.revenue) / Math.abs(prevRow.revenue)) * 100
@@ -2336,11 +2414,40 @@
       document.getElementById('monthlySelectorSummary').textContent = sample.month
         ? `最新公告月份：${sample.month} · 共收錄 ${rows.length} 個月資料`
         : '尚無月營收資料';
-      document.getElementById('mKpiLatestRev').textContent = sample.revenue ? formatNumber(sample.revenue, 0) : '—';
+
+      const priorAll = rows.slice(0, -1).filter(x => x.revenue !== null && x.revenue !== undefined);
+      const isLatestRevHigh = Boolean(
+        sample.revenue !== null &&
+        sample.revenue !== undefined &&
+        priorAll.length > 0 &&
+        sample.revenue > Math.max(...priorAll.map(x => x.revenue))
+      );
+
+      const latestRevEl = document.getElementById('mKpiLatestRev');
+      const latestHighBadgeEl = document.getElementById('mKpiLatestHighBadge');
+      if (latestHighBadgeEl) {
+        latestHighBadgeEl.classList.toggle('hidden', !isLatestRevHigh);
+      }
+      if (latestRevEl) {
+        latestRevEl.innerHTML = sample.revenue
+          ? `<span class="${isLatestRevHigh ? 'text-[#172b69] font-extrabold' : 'text-slate-900'}">${formatNumber(sample.revenue, 0)}</span>`
+          : '—';
+      }
       document.getElementById('mKpiLatestSub').textContent = sample.month ? `${sample.month} 單月營收` : '—';
-      document.getElementById('mKpiMoM').textContent = formatPct(mom);
+
+      const momEl = document.getElementById('mKpiMoM');
+      if (momEl) {
+        momEl.textContent = formatPct(mom);
+        momEl.className = `mt-1.5 text-2xl font-bold ${mom === null ? 'text-slate-400' : (mom >= 0 ? 'text-emerald-700' : 'text-rose-600')}`;
+      }
       document.getElementById('mKpiMoMSub').textContent = prevRow ? `較上月 (${prevRow.month}) ${formatNumber(prevRow.revenue, 0)} 億元` : '—';
-      document.getElementById('mKpiYoY').textContent = formatPct(yoy);
+
+      const yoyEl = document.getElementById('mKpiYoY');
+      if (yoyEl) {
+        yoyEl.textContent = formatPct(yoy);
+        yoyEl.className = `mt-1.5 text-2xl font-bold ${yoy === null ? 'text-slate-400' : (yoy >= 0 ? 'text-amber-600' : 'text-rose-600')}`;
+      }
+
       document.getElementById('mKpi12MSum').textContent = formatNumber(sum12, 0);
       document.getElementById('mKpi12MSub').textContent = `億元 · 近 ${recent12.length} 個月累計`;
 
