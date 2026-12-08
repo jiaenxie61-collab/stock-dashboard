@@ -217,7 +217,7 @@
             <button type="button" onclick="toggleWatchlistStockPicker(false)" class="text-xs font-semibold text-slate-400 hover:text-slate-700">完成關閉 ✕</button>
           </div>
 
-          <!-- Search + Sector Filter inside Stock Picker (Scalable for 100+ stocks) -->
+          <!-- Search + Sector Filter inside Stock Picker -->
           <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200/80">
             <div class="relative flex items-center sm:w-64 shrink-0">
               <svg class="w-3.5 h-3.5 text-[#172b69] absolute left-3 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
@@ -229,8 +229,14 @@
               <select id="watchlistPickerSectorSelect" onchange="setWatchlistPickerSector(this.value)" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#172b69]">
                 <option value="ALL">全部產業</option>
               </select>
+              <button type="button" onclick="toggleSectorOrderModal('watchlist')" title="調整行業排列順序" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-[#f4f6fb] hover:border-[#172b69] text-xs font-semibold text-[#172b69] transition whitespace-nowrap">
+                ⇅ 排序
+              </button>
             </div>
           </div>
+
+          <!-- Inline Sector Order Adjuster for Watchlist Picker -->
+          <div id="watchlistSectorOrderPanel" class="hidden pt-2.5 border-t border-slate-200/80 space-y-2"></div>
 
           <div id="watchlistStockCheckboxes" class="flex flex-wrap gap-2 max-h-48 overflow-y-auto pt-1"></div>
         </div>
@@ -429,12 +435,44 @@
       <!-- Sub-Branch: 月營收 (Monthly Revenue Detail inside 個股 / 自選股) -->
       <div id="branchMonthlySection" class="space-y-5">
         <div id="monthlyPanelContainer" class="space-y-5">
+          <!-- Standalone Monthly Filter & Search Toolbar (Only shown on standalone 月營收 tab) -->
+          <div id="standaloneMonthlyFilterBar" class="hidden bg-white rounded-xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs space-y-3.5">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-3">
+                <div class="flex items-center gap-2">
+                  <label for="monthlySectorSelect" class="text-xs font-bold text-[#172b69] whitespace-nowrap">1. 選擇行業：</label>
+                  <select id="monthlySectorSelect" onchange="setMonthlySectorFilter(this.value)" class="px-3.5 py-1.5 rounded-full border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:border-[#172b69]"></select>
+                  <button type="button" onclick="toggleSectorOrderModal('monthly')" title="調整行業排列順序" class="px-2.5 py-1.5 rounded-full border border-slate-200 bg-slate-50 hover:bg-[#f4f6fb] hover:border-[#172b69] text-xs font-semibold text-[#172b69] transition whitespace-nowrap">
+                    ⇅ 排序
+                  </button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <label for="monthlyCompanySelect" class="text-xs font-bold text-[#172b69] whitespace-nowrap">2. 選擇公司：</label>
+                  <select id="monthlyCompanySelect" onchange="onMonthlyCompanyChange(this.value)" class="px-3.5 py-1.5 rounded-full border border-slate-200 bg-white text-xs sm:text-sm font-bold text-[#172b69] focus:outline-none focus:border-[#172b69]"></select>
+                </div>
+              </div>
+
+              <!-- Instant Search Input for Monthly Revenue -->
+              <div class="w-full lg:w-80 relative">
+                <div class="relative flex items-center">
+                  <svg class="w-4 h-4 text-[#172b69] absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+                  <input id="monthlySearchInput" type="text" oninput="onMonthlySearchInput(this.value)" oncompositionend="onMonthlySearchInput(this.value)" placeholder="搜尋公司名稱、代號或產業..." class="w-full pl-9 pr-8 py-2 rounded-full border border-slate-300 bg-white text-xs sm:text-sm font-medium text-slate-800 shadow-2xs focus:outline-none focus:border-[#172b69]" />
+                  <button id="monthlySearchClear" type="button" onclick="clearMonthlySearchInput()" class="hidden absolute right-3 text-slate-400 hover:text-slate-700 text-xs font-bold">✕</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Inline Sector Order Adjuster for Monthly -->
+            <div id="monthlySectorOrderPanel" class="hidden pt-3 border-t border-slate-100 space-y-2.5"></div>
+          </div>
+
           <div class="chart-card bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-7 shadow-2xs space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                   <h2 class="text-lg sm:text-xl font-bold text-slate-900">台股月營收動能追蹤</h2>
-                  <select id="monthlyCompanySelect" onchange="onMonthlyCompanyChange(this.value)" class="px-3.5 py-1.5 rounded-full border border-slate-200 bg-white text-xs sm:text-sm font-bold text-[#172b69] focus:outline-none"></select>
+                  <span id="monthlyActiveCompanyBadge" class="px-3 py-0.5 rounded-full bg-[#f4f6fb] border border-[#c7d2fe] text-xs sm:text-sm font-bold text-[#172b69]">—</span>
                 </div>
                 <p id="monthlySelectorSummary" class="text-xs text-slate-500 mt-1">—</p>
               </div>
@@ -509,7 +547,7 @@
         <div class="w-9 h-1 bg-[#172b69] rounded-full mb-4"></div>
         <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">月營收</h1>
         <p class="mt-2.5 text-sm sm:text-base text-slate-500">
-          自由切換追蹤的台股公司，檢視最新單月營收、月增率、年增率與近 12 個月趨勢。
+          可依行業或直接打字搜尋追蹤的台股公司，檢視最新單月營收、月增率、年增率與近 12 個月趨勢。
         </p>
       </div>
       <div id="standaloneMonthlySlot" class="space-y-5"></div>
@@ -524,7 +562,7 @@
           <div class="w-9 h-1 bg-[#172b69] rounded-full mb-4"></div>
           <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">每季財報檔案庫</h1>
           <p class="mt-2.5 text-sm sm:text-base text-slate-500">
-            先點選行業與公司，再挑選對應季度檢視或開啟財報檔案。
+            先點選行業與公司，或直接打字搜尋公司代號、名稱與季度檢視財報檔案。
           </p>
         </div>
 
@@ -589,11 +627,14 @@
       <!-- Filter & Archive List -->
       <div class="space-y-4">
         <div class="bg-white rounded-xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs space-y-4">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-3">
               <div class="flex items-center gap-2">
                 <label for="archiveSectorSelect" class="text-xs font-bold text-[#172b69] whitespace-nowrap">1. 選擇行業：</label>
                 <select id="archiveSectorSelect" onchange="setArchiveSectorFilter(this.value)" class="px-3.5 py-1.5 rounded-full border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:border-[#172b69]"></select>
+                <button type="button" onclick="toggleSectorOrderModal('archive')" title="調整行業排列順序" class="px-2.5 py-1.5 rounded-full border border-slate-200 bg-slate-50 hover:bg-[#f4f6fb] hover:border-[#172b69] text-xs font-semibold text-[#172b69] transition whitespace-nowrap">
+                  ⇅ 排序
+                </button>
               </div>
 
               <div class="flex items-center gap-2">
@@ -602,10 +643,24 @@
               </div>
             </div>
 
-            <div class="text-xs text-slate-500">
-              共 <span id="archiveTotalCount" class="font-bold text-slate-800">0</span> 份財報檔案
+            <div class="flex flex-wrap items-center gap-3">
+              <!-- Instant Search Input for Archive Reports -->
+              <div class="w-full sm:w-72 relative">
+                <div class="relative flex items-center">
+                  <svg class="w-4 h-4 text-[#172b69] absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+                  <input id="archiveSearchInput" type="text" oninput="onArchiveSearchInput(this.value)" oncompositionend="onArchiveSearchInput(this.value)" placeholder="搜尋公司名稱、代號或檔案標題..." class="w-full pl-9 pr-8 py-2 rounded-full border border-slate-300 bg-white text-xs sm:text-sm font-medium text-slate-800 shadow-2xs focus:outline-none focus:border-[#172b69]" />
+                  <button id="archiveSearchClear" type="button" onclick="clearArchiveSearchInput()" class="hidden absolute right-3 text-slate-400 hover:text-slate-700 text-xs font-bold">✕</button>
+                </div>
+              </div>
+
+              <div class="text-xs text-slate-500 whitespace-nowrap">
+                共 <span id="archiveTotalCount" class="font-bold text-slate-800">0</span> 份財報檔案
+              </div>
             </div>
           </div>
+
+          <!-- Inline Sector Order Adjuster for Archive -->
+          <div id="archiveSectorOrderPanel" class="hidden pt-3 border-t border-slate-100 space-y-2.5"></div>
 
           <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
             <span class="text-xs font-bold text-slate-600 mr-1">3. 選擇季度財報：</span>
@@ -763,7 +818,7 @@
     // =========================================================================
     // 1. CONFIGURATION & DATA SOURCES
     // =========================================================================
-    const GAS_WEBAPP_URL = ""; // 選填：若已部署 Google Apps Script 網頁應用程式網址，填入後可直接在網頁呼叫雲端搜尋與嫁接財報
+    const GAS_WEBAPP_URL = "";
     const GAS_API_SECRET = "Joaen988330";
     const QUARTERLY_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSls6_yimDOz3wUMWYrLu8cViqt-WQnhfP_7qphE1HYQTX7r3F8NPPhq3C2exGuhc_WdJTlE_BRiBKl/pub?gid=0&single=true&output=csv";
     const MONTHLY_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSls6_yimDOz3wUMWYrLu8cViqt-WQnhfP_7qphE1HYQTX7r3F8NPPhq3C2exGuhc_WdJTlE_BRiBKl/pub?gid=1234567&single=true&output=csv";
@@ -836,8 +891,8 @@
       activeWatchlistId: 'wl-default',
       watchlistPickerSearch: '',
       watchlistPickerSector: 'ALL',
-      companyScopeMode: 'all', // 'all' (全公司) | 'watchlist' (自選股)
-      companySubBranch: 'overview', // 'overview' | 'compare' | 'ratios' | 'monthly'
+      companyScopeMode: 'all',
+      companySubBranch: 'overview',
       companySearchQuery: '',
       sortBy: 'smart',
       sortDir: 'desc',
@@ -846,11 +901,14 @@
       draggedTicker: null,
       draggedSector: null,
       selectedMonthlyTicker: '',
+      monthlyFilterSector: 'ALL',
+      monthlySearchQuery: '',
       isStandaloneMonthlyPage: false,
       archiveReports: [],
       archiveFilterSector: 'ALL',
       archiveFilterCompany: 'ALL',
       archiveFilterPeriod: 'ALL',
+      archiveSearchQuery: '',
       pendingUploadFile: null,
       macroItems: [],
       macroFilterRegion: 'ALL',
@@ -980,13 +1038,13 @@
 
         // 1. Quarterly Revenue
         const parsedQ = qRows
-          .filter(r => r.ticker && r.period)
+          .filter(r => r.ticker)
           .map(r => ({
             ticker: String(r.ticker).trim(),
             name: String(r.name || r.ticker).trim(),
             market: String(r.market || '台股').trim(),
             sector: String(r.sector || '其他').trim(),
-            period: String(r.period).trim(),
+            period: String(r.period || '').trim(),
             revenue: parseRevenueNumber(r.revenue)
           }));
         state.quarterlyRaw = parsedQ.length > 0 ? parsedQ : [...FALLBACK_QUARTERLY];
@@ -1418,7 +1476,6 @@
       const sampleRow = marketRows.find(r => r.ticker === chosenTicker);
       const currentTags = getCompanySectorsList(chosenTicker, sampleRow?.sector);
 
-      // 收集目前市場所有可用產業方便一鍵點選加入
       const allMarketSectors = new Set();
       tickers.forEach(t => {
         const row = marketRows.find(r => r.ticker === t);
@@ -1427,7 +1484,7 @@
 
       const quickPickEl = document.getElementById('tagEditorExistingPills');
       if (quickPickEl) {
-        const availableToAdd = Array.from(allMarketSectors).filter(s => !currentTags.includes(s));
+        const availableToAdd = sortSectorsByCustomOrder(Array.from(allMarketSectors)).filter(s => !currentTags.includes(s));
         quickPickEl.innerHTML = availableToAdd.length > 0
           ? `<span class="text-[11px] text-slate-400 mr-1">快速加入現有產業：</span>` + availableToAdd.map(sec => `
               <button type="button" onclick="addCompanySectorTag('${sec}')" class="px-2.5 py-0.5 rounded-full text-[11px] bg-slate-100 hover:bg-[#e0e7ff] text-slate-700 hover:text-[#172b69] font-medium transition">
@@ -1475,6 +1532,104 @@
       localStorage.setItem(COMPANY_SECTORS_KEY, JSON.stringify(state.companyExtraSectors));
       renderQuarterlyView();
       renderSectorTagEditor(ticker);
+    }
+
+    function sortSectorsByCustomOrder(sectorList) {
+      const unique = Array.from(new Set(sectorList));
+      if (!Array.isArray(state.customSectorOrder) || state.customSectorOrder.length === 0) {
+        return unique;
+      }
+      return unique.sort((a, b) => {
+        const ia = state.customSectorOrder.indexOf(a);
+        const ib = state.customSectorOrder.indexOf(b);
+        if (ia === -1 && ib === -1) return 0;
+        if (ia === -1) return 1;
+        if (ib === -1) return -1;
+        return ia - ib;
+      });
+    }
+
+    function getAllKnownSectorsSorted() {
+      const rawSet = new Set();
+      state.quarterlyRaw.forEach(r => getCompanySectorsList(r.ticker, r.sector).forEach(s => rawSet.add(s)));
+      state.monthlyRaw.forEach(r => getCompanySectorsList(r.ticker, r.sector).forEach(s => rawSet.add(s)));
+      state.archiveReports.forEach(r => getArchiveReportSectors_(r).forEach(s => rawSet.add(s)));
+      return sortSectorsByCustomOrder(Array.from(rawSet));
+    }
+
+    function toggleSectorOrderModal(targetScope) {
+      const panelId = targetScope === 'archive'
+        ? 'archiveSectorOrderPanel'
+        : (targetScope === 'watchlist' ? 'watchlistSectorOrderPanel' : 'monthlySectorOrderPanel');
+      const panel = document.getElementById(panelId);
+      if (!panel) return;
+      const willShow = panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !willShow);
+      if (willShow) {
+        renderSectorOrderPanel(targetScope);
+      }
+    }
+
+    function moveSectorOrder(sectorName, direction, targetScope) {
+      const ordered = getAllKnownSectorsSorted();
+      const idx = ordered.indexOf(sectorName);
+      if (idx === -1) return;
+      const targetIdx = idx + direction;
+      if (targetIdx < 0 || targetIdx >= ordered.length) return;
+
+      const temp = ordered[idx];
+      ordered[idx] = ordered[targetIdx];
+      ordered[targetIdx] = temp;
+
+      state.customSectorOrder = ordered;
+      try {
+        localStorage.setItem(SECTOR_ORDER_KEY, JSON.stringify(ordered));
+      } catch (e) {}
+
+      renderSectorOrderPanel(targetScope);
+      renderQuarterlyView();
+      renderMonthlyView();
+      renderArchiveView();
+    }
+
+    function resetSectorOrder(targetScope) {
+      state.customSectorOrder = [];
+      try {
+        localStorage.removeItem(SECTOR_ORDER_KEY);
+      } catch (e) {}
+      renderSectorOrderPanel(targetScope);
+      renderQuarterlyView();
+      renderMonthlyView();
+      renderArchiveView();
+      triggerToast('已恢復預設行業排列順序。', 'info');
+    }
+
+    function renderSectorOrderPanel(targetScope) {
+      const panelId = targetScope === 'archive'
+        ? 'archiveSectorOrderPanel'
+        : (targetScope === 'watchlist' ? 'watchlistSectorOrderPanel' : 'monthlySectorOrderPanel');
+      const panel = document.getElementById(panelId);
+      if (!panel || panel.classList.contains('hidden')) return;
+
+      const ordered = getAllKnownSectorsSorted();
+      panel.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold text-[#172b69]">調整行業下拉選單順序（點 ← / → 移動，設定自動永久儲存並同步全站）：</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="resetSectorOrder('${targetScope}')" class="text-[11px] font-semibold text-slate-500 hover:text-[#172b69] underline">恢復預設</button>
+            <button type="button" onclick="toggleSectorOrderModal('${targetScope}')" class="text-xs font-semibold text-slate-400 hover:text-slate-700">完成關閉 ✕</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 bg-[#f4f6fa] p-3 rounded-xl">
+          ${ordered.map((sec, idx) => `
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-800 shadow-2xs">
+              <button type="button" onclick="moveSectorOrder('${sec.replace(/'/g, "\\'")}', -1, '${targetScope}')" ${idx === 0 ? 'disabled' : ''} class="px-1 text-[#172b69] disabled:opacity-25 hover:bg-slate-100 rounded" title="往前移">←</button>
+              <span>${idx + 1}. ${sec}</span>
+              <button type="button" onclick="moveSectorOrder('${sec.replace(/'/g, "\\'")}', 1, '${targetScope}')" ${idx === ordered.length - 1 ? 'disabled' : ''} class="px-1 text-[#172b69] disabled:opacity-25 hover:bg-slate-100 rounded" title="往後移">→</button>
+            </div>
+          `).join('')}
+        </div>
+      `;
     }
 
     function setCustomSortMode() {
@@ -1688,8 +1843,7 @@
           }
         });
 
-        // 產生產業下拉選單（支援再多產業也不佔版面）
-        const allSectors = ['ALL', ...Array.from(new Set(uniqueStocks.flatMap(s => s.sectors)))];
+        const allSectors = ['ALL', ...sortSectorsByCustomOrder(uniqueStocks.flatMap(s => s.sectors))];
         if (!allSectors.includes(state.watchlistPickerSector)) {
           state.watchlistPickerSector = 'ALL';
         }
@@ -1701,7 +1855,6 @@
             return `<option value="${sec}" ${state.watchlistPickerSector === sec ? 'selected' : ''}>${sec === 'ALL' ? `全部產業 (${cnt})` : `${sec} (${cnt})`}</option>`;
           }).join('');
         }
-        // 依產業與搜尋關鍵字過濾候選股票（在「全部產業」且未輸入搜尋時不全部攤開）
         const isAllSectorsUnfiltered = state.watchlistPickerSector === 'ALL' && !state.watchlistPickerSearch;
         let filteredStocks = uniqueStocks;
         if (state.watchlistPickerSector !== 'ALL') {
@@ -1754,7 +1907,7 @@
         scopeRows = scopeRows.filter(r => allowedTickers.includes(r.ticker));
       }
 
-      const quarters = Array.from(new Set((scopeRows.length > 0 ? scopeRows : state.quarterlyRaw.filter(r => r.market === state.market)).map(r => r.period)))
+      const quarters = Array.from(new Set((scopeRows.length > 0 ? scopeRows : state.quarterlyRaw.filter(r => r.market === state.market)).map(r => r.period).filter(Boolean)))
         .sort((a, b) => parseQuarterValue(a) - parseQuarterValue(b));
 
       if (!state.selectedQuarter || !quarters.includes(state.selectedQuarter)) {
@@ -1789,9 +1942,10 @@
 
       let companyCards = tickers.map(t => {
         const rows = state.quarterlyRaw
-          .filter(r => r.ticker === t)
+          .filter(r => r.ticker === t && r.period)
           .sort((a, b) => parseQuarterValue(a.period) - parseQuarterValue(b.period));
-        const sample = rows[rows.length - 1] || {};
+        const anySample = state.quarterlyRaw.find(r => r.ticker === t) || {};
+        const sample = rows[rows.length - 1] || anySample;
         const sectors = getCompanySectorsList(t, sample.sector);
         const curRow = rows.find(r => r.period === state.selectedQuarter);
         const pyRow = rows.find(r => r.period === prevYearQ);
@@ -1847,9 +2001,9 @@
         );
       }
 
-      // 依產業分組篩選
+      // 依產業分組篩選（套用自訂行業排列順序）
       const sectorContainer = document.getElementById('sectorPillsContainer');
-      const allSectors = Array.from(new Set(companyCards.flatMap(c => c.sectors)));
+      const allSectors = sortSectorsByCustomOrder(companyCards.flatMap(c => c.sectors));
       if (state.groupMode === 'sector') {
         if (state.selectedSector && !allSectors.includes(state.selectedSector)) {
           state.selectedSector = '';
@@ -1893,7 +2047,6 @@
           const vb = b.yoy ?? -Infinity;
           return state.sortDir === 'desc' ? vb - va : va - vb;
         }
-        // smart 基本面動能優先排序
         const hasDataA = a.revenue !== null ? 1 : 0;
         const hasDataB = b.revenue !== null ? 1 : 0;
         if (hasDataA !== hasDataB) return hasDataB - hasDataA;
@@ -1906,7 +2059,6 @@
         return (b.revenue ?? 0) - (a.revenue ?? 0);
       });
 
-      // 更新表頭排序箭頭
       const iconCustom = document.getElementById('sortIconCustom');
       const iconRev = document.getElementById('sortIconRevenue');
       const iconYoY = document.getElementById('sortIconYoY');
@@ -1914,7 +2066,6 @@
       if (iconRev) iconRev.textContent = state.sortBy === 'revenue' ? (state.sortDir === 'desc' ? '↓' : '↑') : '';
       if (iconYoY) iconYoY.textContent = state.sortBy === 'yoy' ? (state.sortDir === 'desc' ? '↓' : '↑') : '';
 
-      // 更新 3 張 KPI 卡片
       const reportedCompanies = companyCards.filter(c => c.revenue !== null);
       const revHighCount = reportedCompanies.filter(c => c.isRevHigh).length;
       const dualGrowthCount = reportedCompanies.filter(c => (c.yoy !== null && c.yoy > 0) && (c.qoq !== null && c.qoq > 0)).length;
@@ -1939,7 +2090,6 @@
       }
       if (kpiDualSubEl) kpiDualSubEl.textContent = `${state.selectedQuarter} 單季創高與年季雙成長統計`;
 
-      // 找出最新月營收強勢股
       let bestMonthlyStock = null;
       companyCards.forEach(c => {
         const mRows = state.monthlyRaw.filter(m => m.ticker === c.ticker).sort((a, b) => a.month.localeCompare(b.month));
@@ -1967,7 +2117,6 @@
         }
       }
 
-      // 確保選取一檔預設檢視公司（若目前自選清單為空則不預設其他公司）
       if (companyCards.length === 0) {
         state.selectedCompanyTicker = '';
       } else if (!state.selectedCompanyTicker || !companyCards.some(c => c.ticker === state.selectedCompanyTicker)) {
@@ -1986,7 +2135,6 @@
         hintEl.textContent = activeCompObj ? `目前檢視：${activeCompObj.name} (${activeCompObj.ticker})` : '';
       }
 
-      // 渲染表格主體
       const tbody = document.getElementById('quarterlyTableBody');
       if (tbody) {
         if (companyCards.length === 0) {
@@ -2160,12 +2308,11 @@
         if (!ticker) return;
 
         const rows = state.quarterlyRaw
-          .filter(r => r.ticker === ticker)
+          .filter(r => r.ticker === ticker && r.period)
           .sort((a, b) => parseQuarterValue(a.period) - parseQuarterValue(b.period));
 
-        if (!rows || rows.length === 0) return;
-
-        const sample = rows[rows.length - 1] || {};
+        const anySample = state.quarterlyRaw.find(r => r.ticker === ticker) || {};
+        const sample = rows[rows.length - 1] || anySample;
         const unit = sample.market === '美股' ? '億美元' : '億元';
         const decimals = sample.market === '美股' ? 1 : 0;
 
@@ -2387,8 +2534,26 @@
     }
 
     // =========================================================================
-    // 9. MONTHLY REVENUE VIEW
+    // 9. MONTHLY REVENUE VIEW (含行業連動選單、行業排序與打字即時搜尋欄)
     // =========================================================================
+    function setMonthlySectorFilter(sec) {
+      state.monthlyFilterSector = sec;
+      renderMonthlyView();
+    }
+
+    function onMonthlySearchInput(val) {
+      state.monthlySearchQuery = String(val || '').trim();
+      const clearBtn = document.getElementById('monthlySearchClear');
+      if (clearBtn) clearBtn.classList.toggle('hidden', !state.monthlySearchQuery);
+      renderMonthlyView();
+    }
+
+    function clearMonthlySearchInput() {
+      const inp = document.getElementById('monthlySearchInput');
+      if (inp) inp.value = '';
+      onMonthlySearchInput('');
+    }
+
     function onMonthlyCompanyChange(ticker) {
       state.selectedMonthlyTicker = ticker;
       renderMonthlyView();
@@ -2398,6 +2563,7 @@
       const panelEl = document.getElementById('monthlyPanelContainer');
       const branchSlot = document.getElementById('branchMonthlySection');
       const standaloneSlot = document.getElementById('standaloneMonthlySlot');
+      const filterBarEl = document.getElementById('standaloneMonthlyFilterBar');
       const isStandalone = Boolean(state.isStandaloneMonthlyPage);
 
       if (panelEl && branchSlot && standaloneSlot) {
@@ -2407,28 +2573,79 @@
           if (panelEl.parentElement !== branchSlot) branchSlot.appendChild(panelEl);
         }
       }
-
-      const tickers = Array.from(new Set(state.monthlyRaw.map(r => r.ticker)));
-      const selectEl = document.getElementById('monthlyCompanySelect');
-
-      if (selectEl) {
-        selectEl.classList.toggle('hidden', !isStandalone);
+      if (filterBarEl) {
+        filterBarEl.classList.toggle('hidden', !isStandalone);
       }
+
+      const allTickers = Array.from(new Set(state.monthlyRaw.map(r => r.ticker)));
+      const stockMetaList = allTickers.map(t => {
+        const mSample = state.monthlyRaw.find(r => r.ticker === t) || {};
+        const qSample = state.quarterlyRaw.find(r => r.ticker === t) || {};
+        const sectors = getCompanySectorsList(t, qSample.sector || mSample.sector);
+        return {
+          ticker: t,
+          name: qSample.name || mSample.name || t,
+          sectors
+        };
+      });
+
+      const sectorSel = document.getElementById('monthlySectorSelect');
+      const selectEl = document.getElementById('monthlyCompanySelect');
+      const activeBadgeEl = document.getElementById('monthlyActiveCompanyBadge');
 
       let targetTicker = '';
       if (isStandalone) {
-        if (!state.selectedMonthlyTicker || !tickers.includes(state.selectedMonthlyTicker)) {
-          state.selectedMonthlyTicker = tickers[0] || '';
+        const allSectors = ['ALL', ...sortSectorsByCustomOrder(stockMetaList.flatMap(s => s.sectors))];
+        if (!allSectors.includes(state.monthlyFilterSector)) {
+          state.monthlyFilterSector = 'ALL';
+        }
+        if (sectorSel) {
+          sectorSel.innerHTML = allSectors.map(sec => {
+            const cnt = sec === 'ALL'
+              ? stockMetaList.length
+              : stockMetaList.filter(s => s.sectors.includes(sec)).length;
+            return `<option value="${sec}" ${state.monthlyFilterSector === sec ? 'selected' : ''}>${sec === 'ALL' ? `全部行業 (${cnt})` : `${sec} (${cnt})`}</option>`;
+          }).join('');
+        }
+
+        let filteredStocks = stockMetaList;
+        if (state.monthlyFilterSector !== 'ALL') {
+          filteredStocks = filteredStocks.filter(s => s.sectors.includes(state.monthlyFilterSector));
+        }
+        if (state.monthlySearchQuery) {
+          const kw = state.monthlySearchQuery.toLowerCase();
+          filteredStocks = filteredStocks.filter(s =>
+            s.name.toLowerCase().includes(kw) ||
+            s.ticker.toLowerCase().includes(kw) ||
+            s.sectors.some(sec => sec.toLowerCase().includes(kw))
+          );
+        }
+
+        if (filteredStocks.length === 0) {
+          state.selectedMonthlyTicker = '';
+        } else if (!state.selectedMonthlyTicker || !filteredStocks.some(s => s.ticker === state.selectedMonthlyTicker)) {
+          state.selectedMonthlyTicker = filteredStocks[0].ticker;
         }
         targetTicker = state.selectedMonthlyTicker;
+
         if (selectEl) {
-          selectEl.innerHTML = tickers.map(t => {
-            const s = state.monthlyRaw.find(r => r.ticker === t);
-            return `<option value="${t}" ${t === targetTicker ? 'selected' : ''}>${s?.name || t} (${t})</option>`;
-          }).join('');
+          if (filteredStocks.length === 0) {
+            selectEl.innerHTML = `<option value="">找不到符合「${state.monthlySearchQuery}」的公司</option>`;
+          } else {
+            selectEl.innerHTML = filteredStocks.map(s =>
+              `<option value="${s.ticker}" ${s.ticker === targetTicker ? 'selected' : ''}>${s.name} (${s.ticker})</option>`
+            ).join('');
+          }
         }
       } else {
         targetTicker = state.selectedCompanyTicker || '';
+      }
+
+      const targetMeta = stockMetaList.find(s => s.ticker === targetTicker);
+      if (activeBadgeEl) {
+        activeBadgeEl.textContent = targetMeta
+          ? `${targetMeta.name} (${targetMeta.ticker}) · ${targetMeta.sectors.join('、')}`
+          : '未選取公司';
       }
 
       const rows = targetTicker
@@ -2501,8 +2718,8 @@
       document.getElementById('mKpi12MSum').textContent = formatNumber(sum12, 0);
       document.getElementById('mKpi12MSub').textContent = `億元 · 近 ${recent12.length} 個月累計`;
 
-      document.getElementById('mChartCompanyName').textContent = sample.name || '—';
-      document.getElementById('mChartCompanyTicker').textContent = sample.ticker || '—';
+      document.getElementById('mChartCompanyName').textContent = targetMeta?.name || sample.name || '—';
+      document.getElementById('mChartCompanyTicker').textContent = targetMeta?.ticker || sample.ticker || '—';
 
       const metric = document.getElementById('monthlyChartMetric')?.value || 'revenue';
       const chartData = recent12.map(r => {
@@ -2533,23 +2750,27 @@
 
       const tbody = document.getElementById('monthlyTableBody');
       if (tbody) {
-        const reversed = [...chartData].reverse();
-        tbody.innerHTML = reversed.map(item => {
-          const prior = rows.filter(x => x.month < item.fullMonth);
-          const isHigh = prior.length > 0 && item.revenue > Math.max(...prior.map(x => x.revenue));
-          const isPickedMonth = item.fullMonth === sample.month;
-          return `
-            <tr onclick="selectMonthFromChart('${item.fullMonth}')" class="cursor-pointer transition ${isPickedMonth ? 'bg-[#f4f6fb]/90 ring-1 ring-inset ring-[#172b69]/15' : 'hover:bg-slate-50/80'}">
-              <td class="py-3 px-6 font-bold ${isPickedMonth ? 'text-[#172b69]' : 'text-slate-900'}">${item.fullMonth}</td>
-              <td class="py-3 px-4 text-right font-bold text-slate-900">${formatNumber(item.revenue, 0)}</td>
-              <td class="py-3 px-4 text-right ${item.mom >= 0 ? 'text-emerald-700 font-semibold' : 'text-rose-600'}">${formatPct(item.mom)}</td>
-              <td class="py-3 px-4 text-right ${item.yoy >= 0 ? 'text-amber-700 font-semibold' : 'text-rose-600'}">${formatPct(item.yoy)}</td>
-              <td class="py-3 px-6">
-                ${isHigh ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#172b69] text-white">▲ 單月創歷史新高</span>' : ''}
-              </td>
-            </tr>
-          `;
-        }).join('');
+        if (chartData.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-xs text-slate-400">找不到符合條件的月營收數據</td></tr>`;
+        } else {
+          const reversed = [...chartData].reverse();
+          tbody.innerHTML = reversed.map(item => {
+            const prior = rows.filter(x => x.month < item.fullMonth);
+            const isHigh = prior.length > 0 && item.revenue > Math.max(...prior.map(x => x.revenue));
+            const isPickedMonth = item.fullMonth === sample.month;
+            return `
+              <tr onclick="selectMonthFromChart('${item.fullMonth}')" class="cursor-pointer transition ${isPickedMonth ? 'bg-[#f4f6fb]/90 ring-1 ring-inset ring-[#172b69]/15' : 'hover:bg-slate-50/80'}">
+                <td class="py-3 px-6 font-bold ${isPickedMonth ? 'text-[#172b69]' : 'text-slate-900'}">${item.fullMonth}</td>
+                <td class="py-3 px-4 text-right font-bold text-slate-900">${formatNumber(item.revenue, 0)}</td>
+                <td class="py-3 px-4 text-right ${item.mom >= 0 ? 'text-emerald-700 font-semibold' : 'text-rose-600'}">${formatPct(item.mom)}</td>
+                <td class="py-3 px-4 text-right ${item.yoy >= 0 ? 'text-amber-700 font-semibold' : 'text-rose-600'}">${formatPct(item.yoy)}</td>
+                <td class="py-3 px-6">
+                  ${isHigh ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#172b69] text-white">▲ 單月創歷史新高</span>' : ''}
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
       }
     }
 
@@ -2581,8 +2802,8 @@
 
       const tickers = Array.from(new Set(state.quarterlyRaw.map(r => r.ticker)));
       const matched = tickers.map(t => {
-        const rows = state.quarterlyRaw.filter(r => r.ticker === t).sort((a, b) => parseQuarterValue(a.period) - parseQuarterValue(b.period));
-        const sample = rows[rows.length - 1] || {};
+        const rows = state.quarterlyRaw.filter(r => r.ticker === t && r.period).sort((a, b) => parseQuarterValue(a.period) - parseQuarterValue(b.period));
+        const sample = rows[rows.length - 1] || state.quarterlyRaw.find(r => r.ticker === t) || {};
         return { ticker: t, name: sample.name || t, market: sample.market || '台股', sector: getCompanySectorsList(t, sample.sector).join('、'), rows };
       }).filter(c => c.name.toLowerCase().includes(q) || c.ticker.toLowerCase().includes(q));
 
@@ -2623,7 +2844,7 @@
       const container = document.getElementById('homeOverviewCards');
       if (!container) return;
 
-      const allQuarters = Array.from(new Set(state.quarterlyRaw.map(r => r.period)))
+      const allQuarters = Array.from(new Set(state.quarterlyRaw.map(r => r.period).filter(Boolean)))
         .sort((a, b) => parseQuarterValue(a) - parseQuarterValue(b));
       const latestQ = allQuarters[allQuarters.length - 1] || '2025 Q3';
       const prevYearQ = getPreviousQuarterStr(latestQ, 4);
@@ -2631,17 +2852,15 @@
 
       const highItems = [];
       let reportedCount = 0;
-
-      // 依產業計算平均年增率（族群強弱勢排行）
       const sectorYoYMap = {};
 
       tickers.forEach(t => {
         const rows = state.quarterlyRaw
-          .filter(r => r.ticker === t)
+          .filter(r => r.ticker === t && r.period)
           .sort((a, b) => parseQuarterValue(a.period) - parseQuarterValue(b.period));
         const cur = rows.find(r => r.period === latestQ);
         const prevY = rows.find(r => r.period === prevYearQ);
-        const sample = rows[rows.length - 1] || {};
+        const sample = rows[rows.length - 1] || state.quarterlyRaw.find(r => r.ticker === t) || {};
         const sectors = getCompanySectorsList(t, sample.sector);
 
         if (cur && cur.revenue !== null) {
@@ -2680,7 +2899,7 @@
 
       const maxSectorAbs = Math.max(...sectorRankings.map(s => Math.abs(s.avgYoY)), 1);
 
-      const highSectors = Array.from(new Set(highItems.flatMap(x => x.sectors)));
+      const highSectors = sortSectorsByCustomOrder(highItems.flatMap(x => x.sectors));
       if (!state.selectedHomeHighSector || !highSectors.includes(state.selectedHomeHighSector)) {
         state.selectedHomeHighSector = highSectors[0] || '';
       }
@@ -2718,7 +2937,6 @@
       };
 
       container.innerHTML = `
-        <!-- Top 3 Summary KPIs (From Image 2) -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
           <div onclick="switchTab('all_companies')" class="cursor-pointer kpi-card bg-white rounded-xl border border-slate-200/90 hover:border-[#172b69] p-5 sm:p-6 shadow-2xs transition">
             <div class="text-xs sm:text-sm font-medium text-slate-500">全站追蹤個股</div>
@@ -2750,7 +2968,6 @@
           </div>
         </div>
 
-        <!-- Record High Honor Roll by Sector (From Image 2) -->
         <div class="kpi-card bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -2782,7 +2999,6 @@
           `}
         </div>
 
-        <!-- Sector Momentum Ranking Card (From Image 1 - Top Right, without the progress card) -->
         <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-7 shadow-2xs space-y-5">
           <div class="flex items-start justify-between gap-2">
             <div>
@@ -2825,9 +3041,7 @@
           </div>
         </div>
 
-        <!-- Bottom 2-Column Rich Cards: 總經紅綠燈 & 研究晨報快訊 (From Image 1 - Bottom Row) -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <!-- Left Card: 總經紅綠燈 / 關鍵宏觀數據速覽 -->
           <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-7 shadow-2xs flex flex-col justify-between space-y-4">
             <div class="space-y-4">
               <div class="flex items-start justify-between gap-2">
@@ -2865,7 +3079,6 @@
             </div>
           </div>
 
-          <!-- Right Card: 研究晨報快訊 / 最新新聞與事件 -->
           <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-7 shadow-2xs flex flex-col justify-between space-y-4">
             <div class="space-y-4">
               <div class="flex items-start justify-between gap-2">
@@ -2904,7 +3117,7 @@
     }
 
     // =========================================================================
-    // 11. ARCHIVE, MACRO & NEWS VIEWS
+    // 11. ARCHIVE (修復行業連動篩選、行業排序與打字即時搜尋欄), MACRO & NEWS
     // =========================================================================
     function loadArchiveFromStorage() {
       try {
@@ -2959,17 +3172,47 @@
     function setArchiveSectorFilter(val) {
       state.archiveFilterSector = val;
       state.archiveFilterCompany = 'ALL';
+      state.archiveFilterPeriod = 'ALL';
       renderArchiveView();
     }
 
     function setArchiveCompanyFilter(val) {
       state.archiveFilterCompany = val;
+      state.archiveFilterPeriod = 'ALL';
       renderArchiveView();
     }
 
     function setArchivePeriodFilter(val) {
       state.archiveFilterPeriod = val;
       renderArchiveView();
+    }
+
+    function onArchiveSearchInput(val) {
+      state.archiveSearchQuery = String(val || '').trim();
+      const clearBtn = document.getElementById('archiveSearchClear');
+      if (clearBtn) clearBtn.classList.toggle('hidden', !state.archiveSearchQuery);
+      renderArchiveView();
+    }
+
+    function clearArchiveSearchInput() {
+      const inp = document.getElementById('archiveSearchInput');
+      if (inp) inp.value = '';
+      onArchiveSearchInput('');
+    }
+
+    function getArchiveReportSectors_(report) {
+      const compStr = String(report.company || '').trim();
+      const hitQ = state.quarterlyRaw.find(q =>
+        (q.ticker && compStr.includes(q.ticker)) ||
+        (q.name && compStr.includes(q.name))
+      );
+      if (hitQ) return getCompanySectorsList(hitQ.ticker, hitQ.sector);
+      const hitM = state.monthlyRaw.find(m =>
+        (m.ticker && compStr.includes(m.ticker)) ||
+        (m.name && compStr.includes(m.name))
+      );
+      if (hitM) return getCompanySectorsList(hitM.ticker, hitM.sector);
+      return ['其他'];
     }
 
     function renderArchiveView() {
@@ -2980,22 +3223,69 @@
       const countEl = document.getElementById('archiveTotalCount');
       if (!grid) return;
 
-      const sectors = ['ALL', ...Array.from(new Set(state.quarterlyRaw.map(r => r.sector)))];
+      const enrichedReports = state.archiveReports.map(r => ({
+        ...r,
+        _sectors: getArchiveReportSectors_(r)
+      }));
+
+      // 1. 行業下拉選單（套用自訂排列順序，且顯示該行業財報份數）
+      const allSectors = ['ALL', ...sortSectorsByCustomOrder([
+        ...state.quarterlyRaw.map(r => getCompanySectorsList(r.ticker, r.sector)).flat(),
+        ...enrichedReports.flatMap(r => r._sectors)
+      ])];
+      if (!allSectors.includes(state.archiveFilterSector)) {
+        state.archiveFilterSector = 'ALL';
+      }
       if (sectorSel) {
-        sectorSel.innerHTML = sectors.map(s => `<option value="${s}" ${state.archiveFilterSector === s ? 'selected' : ''}>${s === 'ALL' ? '全部行業' : s}</option>`).join('');
+        sectorSel.innerHTML = allSectors.map(s => {
+          const cnt = s === 'ALL'
+            ? enrichedReports.length
+            : enrichedReports.filter(r => r._sectors.includes(s)).length;
+          return `<option value="${s}" ${state.archiveFilterSector === s ? 'selected' : ''}>${s === 'ALL' ? `全部行業 (${cnt})` : `${s} (${cnt})`}</option>`;
+        }).join('');
       }
 
-      const companies = ['ALL', ...Array.from(new Set(state.archiveReports.map(r => r.company)))];
+      // 2. 依「選擇行業」聯動過濾「選擇公司」選單
+      let sectorScoped = enrichedReports;
+      if (state.archiveFilterSector !== 'ALL') {
+        sectorScoped = sectorScoped.filter(r => r._sectors.includes(state.archiveFilterSector));
+      }
+
+      const companies = ['ALL', ...Array.from(new Set(sectorScoped.map(r => r.company)))];
+      if (!companies.includes(state.archiveFilterCompany)) {
+        state.archiveFilterCompany = 'ALL';
+      }
       if (compSel) {
-        compSel.innerHTML = companies.map(c => `<option value="${c}" ${state.archiveFilterCompany === c ? 'selected' : ''}>${c === 'ALL' ? '全部公司' : c}</option>`).join('');
+        compSel.innerHTML = companies.map(c => {
+          const cnt = c === 'ALL'
+            ? sectorScoped.length
+            : sectorScoped.filter(r => r.company === c).length;
+          return `<option value="${c}" ${state.archiveFilterCompany === c ? 'selected' : ''}>${c === 'ALL' ? `全部公司 (${cnt})` : `${c} (${cnt})`}</option>`;
+        }).join('');
       }
 
-      let filtered = [...state.archiveReports];
+      let filtered = sectorScoped;
       if (state.archiveFilterCompany !== 'ALL') {
         filtered = filtered.filter(r => r.company === state.archiveFilterCompany);
       }
 
-      const periods = ['ALL', ...Array.from(new Set(filtered.map(r => r.period)))];
+      // 3. 打字即時搜尋過濾（公司名稱、股票代號、行業、季度、標題）
+      if (state.archiveSearchQuery) {
+        const kw = state.archiveSearchQuery.toLowerCase();
+        filtered = filtered.filter(r =>
+          String(r.company || '').toLowerCase().includes(kw) ||
+          String(r.title || '').toLowerCase().includes(kw) ||
+          String(r.period || '').toLowerCase().includes(kw) ||
+          r._sectors.some(sec => sec.toLowerCase().includes(kw))
+        );
+      }
+
+      // 4. 依目前篩選結果動態產生季度按鈕
+      const periods = ['ALL', ...Array.from(new Set(filtered.map(r => r.period)))
+        .sort((a, b) => parseQuarterValue(b) - parseQuarterValue(a))];
+      if (!periods.includes(state.archiveFilterPeriod)) {
+        state.archiveFilterPeriod = 'ALL';
+      }
       if (periodBox) {
         periodBox.innerHTML = periods.map(p => `
           <button onclick="setArchivePeriodFilter('${p}')" class="px-3 py-1 rounded-full text-xs font-semibold transition ${
@@ -3017,7 +3307,10 @@
           <div class="kpi-card bg-white rounded-xl border border-slate-200 p-5 shadow-2xs flex flex-col justify-between gap-3">
             <div>
               <div class="flex items-center justify-between gap-2">
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#f4f6fb] text-[#172b69]">${r.period}</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#f4f6fb] text-[#172b69]">${r.period}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600">${r._sectors.join('、')}</span>
+                </div>
                 <span class="text-[11px] text-slate-400">${r.type}</span>
               </div>
               <h3 class="mt-2 font-bold text-slate-900">${r.company}</h3>
