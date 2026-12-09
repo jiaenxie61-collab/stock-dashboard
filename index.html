@@ -110,6 +110,9 @@
         <button data-tab="archive" onclick="switchTab('archive')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-[#172b69] hover:bg-white/70 transition whitespace-nowrap">
           財務報告
         </button>
+        <button data-tab="calendar" onclick="switchTab('calendar')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-[#172b69] hover:bg-white/70 transition whitespace-nowrap">
+          行事曆
+        </button>
       </nav>
 
       <!-- Live Sync Indicator -->
@@ -297,16 +300,7 @@
             </button>
           </div>
 
-          <!-- Enlarged Sub-branch Pills -->
-          <div class="inline-flex flex-wrap items-center gap-1 p-1.5 rounded-full bg-[#f4f6fa] border border-slate-200/90 shadow-2xs">
-            <button type="button" data-branch="overview" onclick="setCompanySubBranch('overview')" class="branch-btn px-4 sm:px-5 py-2 rounded-full text-sm sm:text-[15px] font-bold bg-[#172b69] text-white shadow-2xs transition">📋 營收總覽</button>
-            <button type="button" data-branch="compare" onclick="setCompanySubBranch('compare')" class="branch-btn px-4 sm:px-5 py-2 rounded-full text-sm sm:text-[15px] font-semibold text-slate-600 hover:text-[#172b69] hover:bg-white transition">📈 季趨勢比較</button>
-            <button type="button" data-branch="ratios" onclick="setCompanySubBranch('ratios')" class="branch-btn px-4 sm:px-5 py-2 rounded-full text-sm sm:text-[15px] font-semibold text-slate-600 hover:text-[#172b69] hover:bg-white transition">📑 財報</button>
-            <button type="button" data-branch="monthly" onclick="setCompanySubBranch('monthly')" class="branch-btn px-4 sm:px-5 py-2 rounded-full text-sm sm:text-[15px] font-semibold text-slate-600 hover:text-[#172b69] hover:bg-white transition">📅 月營收</button>
-          </div>
-
           <div class="flex items-center gap-2.5">
-            <span id="branchSelectedCompanyHint" class="hidden xl:inline text-xs font-semibold text-[#172b69]"></span>
             <button type="button" onclick="toggleCompanyTableCollapse()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
               <span id="toggleTableLabel">收合清單</span>
               <span id="toggleTableIcon" class="transition-transform">▲</span>
@@ -365,6 +359,52 @@
             </table>
           </div>
         </div>
+
+        <!-- Sub-Branch Switcher Bar (Placed directly below Company Table & above Detail Charts) -->
+        <div id="companyDetailAnchorBar" class="scroll-mt-24 pt-2 flex flex-wrap items-center justify-between gap-3">
+          <div class="inline-flex flex-wrap items-center gap-1 p-1.5 rounded-full bg-[#f4f6fa] border border-slate-200/90 shadow-2xs">
+            <button type="button" data-branch="overview" onclick="setCompanySubBranch('overview')" class="branch-btn px-4 sm:px-5 py-2 rounded-full text-sm sm:text-[15px] font-bold bg-[#172b69] text-white shadow-2xs transition">📋 營收總覽</button>
+            <button type="button" data-branch="compare" onclick="setCompanySubBranch('compare')" class="branch-btn px-4 sm:px-5 py-2 rounded-full text-sm sm:text-[15px] font-semibold text-slate-600 hover:text-[#172b69] hover:bg-white transition">📈 季趨勢比較</button>
+            <button type="button" data-branch="ratios" onclick="setCompanySubBranch('ratios')" class="branch-btn px-4 sm:px-5 py-2 rounded-full text-sm sm:text-[15px] font-semibold text-slate-600 hover:text-[#172b69] hover:bg-white transition">📑 財報</button>
+            <button type="button" data-branch="monthly" onclick="setCompanySubBranch('monthly')" class="branch-btn px-4 sm:px-5 py-2 rounded-full text-sm sm:text-[15px] font-semibold text-slate-600 hover:text-[#172b69] hover:bg-white transition">📅 月營收</button>
+          </div>
+          <span id="branchSelectedCompanyHint" class="text-xs sm:text-sm font-bold text-[#172b69]"></span>
+        </div>
+      </div>
+
+      <!-- Sub-Branch: 營收總覽 (Company Revenue Summary Table) -->
+      <div id="companyRevenueOverviewSection" class="chart-card bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-7 shadow-2xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900">單季營收總覽表</h2>
+              <span id="revOverviewCompanyName" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#172b69] text-white">—</span>
+              <span id="revOverviewCompanyTicker" class="text-xs text-slate-400">—</span>
+            </div>
+            <p id="revOverviewSubtitle" class="text-xs text-slate-500 mt-1">完整收錄歷季單季營收、年增率 (YoY)、季增率 (QoQ) 與年度累計統計</p>
+          </div>
+          <span id="revOverviewUnitBadge" class="px-3 py-1 rounded-full bg-slate-100 text-xs font-semibold text-slate-600">單位：億元</span>
+        </div>
+
+        <div id="revOverviewAnnualStrip" class="flex flex-wrap items-center gap-2.5"></div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-200/90">
+          <table class="w-full text-left border-collapse min-w-[720px]">
+            <thead>
+              <tr class="bg-[#f4f6fa] border-b border-slate-200 text-xs font-semibold text-slate-600">
+                <th class="py-3 px-4">財報季度</th>
+                <th class="py-3 px-4 text-right">單季營收</th>
+                <th class="py-3 px-4 text-right">年增率 (YoY)</th>
+                <th class="py-3 px-4 text-right">季增率 (QoQ)</th>
+                <th class="py-3 px-4 text-right">毛利率</th>
+                <th class="py-3 px-4 text-right">稅後純益</th>
+                <th class="py-3 px-4 text-right">單季 EPS</th>
+                <th class="py-3 px-4">營收亮點</th>
+              </tr>
+            </thead>
+            <tbody id="companyRevenueOverviewBody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
       </div>
 
       <!-- Sub-Branch: 季趨勢比較 (Quarterly Detail Combo Chart) -->
@@ -405,15 +445,19 @@
             </div>
             <p class="text-xs text-slate-500 mt-1">同步自 Google 試算表 financial_ratios（含預估 EPS 與目標價估值）</p>
           </div>
+          <span id="ratioAnnualRevBadge" class="px-3 py-1 rounded-full bg-[#f4f6fb] border border-[#c7d2fe] text-xs font-bold text-[#172b69]">—</span>
         </div>
+
+        <div id="ratioAnnualRevStrip" class="flex flex-wrap items-center gap-2.5"></div>
 
         <div id="ratioSummaryCards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
 
         <div class="overflow-x-auto rounded-xl border border-slate-200/90">
-          <table class="w-full text-left border-collapse min-w-[780px]">
+          <table class="w-full text-left border-collapse min-w-[840px]">
             <thead>
               <tr class="bg-[#f4f6fa] border-b border-slate-200 text-xs font-semibold text-slate-600">
                 <th class="py-3 px-4">季度</th>
+                <th class="py-3 px-3 text-right">營收</th>
                 <th class="py-3 px-3 text-right">稅前純益</th>
                 <th class="py-3 px-3 text-right">稅後純益</th>
                 <th class="py-3 px-3 text-right">營業現金流</th>
@@ -703,11 +747,12 @@
             <input id="macroInputName" type="text" placeholder="例如：美國 CPI 年增率" class="w-full px-3.5 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-[#172b69]" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1.5">區域分類 *</label>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">區域 / 指標分類 *</label>
             <select id="macroInputRegion" class="w-full px-3.5 py-2 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:border-[#172b69]">
-              <option value="美國">美國</option>
-              <option value="台灣">台灣</option>
-              <option value="全球">全球</option>
+              <option value="美國總經">美國總經</option>
+              <option value="台灣總經">台灣總經</option>
+              <option value="利率與匯率">利率與匯率</option>
+              <option value="全球總經">全球總經</option>
             </select>
           </div>
           <div>
@@ -809,6 +854,138 @@
       <div class="space-y-4">
         <div id="newsSentimentFilters" class="flex flex-wrap items-center gap-2"></div>
         <div id="newsListContainer" class="space-y-3.5"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 8: 行事曆 (Investment Calendar & Monthly Recurring Events)        -->
+    <!-- ===================================================================== -->
+    <section id="view-calendar" class="hidden space-y-7">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <div class="w-9 h-1 bg-[#172b69] rounded-full mb-4"></div>
+          <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">重要行事曆</h1>
+          <p class="mt-2.5 text-sm sm:text-base text-slate-500">
+            記錄法說會、財報公布、除權息與重要經濟數據日；勾選「每月固定重複」即可自動在每個月列出。
+          </p>
+        </div>
+
+        <button onclick="document.getElementById('calendarAddCard').classList.toggle('hidden')" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#172b69] hover:bg-[#1e3a8a] text-white text-xs sm:text-sm font-semibold shadow-xs transition w-fit">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          新增重要時間
+        </button>
+      </div>
+
+      <!-- Upcoming 7 Days Reminder Banner -->
+      <div id="calendarUpcomingBanner" class="kpi-card bg-[#f4f6fb]/90 rounded-2xl border border-[#c7d2fe] p-4 sm:p-5 shadow-2xs"></div>
+
+      <!-- Add Calendar Event Card -->
+      <div id="calendarAddCard" class="hidden kpi-card bg-white rounded-xl border border-slate-200 p-5 sm:p-6 shadow-2xs space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h3 class="text-base font-bold text-slate-900">新增行事曆重要時間</h3>
+          <span class="text-xs text-slate-400">可設定單次日期，或勾選「每月固定重複」自動出現在每個月</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">事件標題 *</label>
+            <input id="calInputTitle" type="text" placeholder="例如：台積電法說會 / 台股月營收公布截止日" class="w-full px-3.5 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-[#172b69]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">日期 *</label>
+            <input id="calInputDate" type="date" class="w-full px-3.5 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-[#172b69]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">事件分類</label>
+            <select id="calInputCategory" class="w-full px-3.5 py-2 rounded-lg border border-slate-200 text-sm bg-white focus:outline-none focus:border-[#172b69]">
+              <option value="財報與營收">財報與營收</option>
+              <option value="法說與除息">法說與除息</option>
+              <option value="總經與央行">總經與央行</option>
+              <option value="個人提醒">個人提醒</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+          <div class="md:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">備註說明（選填）</label>
+            <input id="calInputNote" type="text" placeholder="例如：關注毛利率展望與資本支出指引..." class="w-full px-3.5 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-[#172b69]" />
+          </div>
+          <div class="pt-4 md:pt-5">
+            <label class="inline-flex items-center gap-2.5 cursor-pointer select-none px-3.5 py-2 rounded-xl border border-[#c7d2fe] bg-[#f4f6fb]/80 hover:bg-[#e0e7ff]/50 transition w-full">
+              <input id="calInputRecurring" type="checkbox" class="w-4 h-4 accent-[#172b69] rounded" />
+              <div>
+                <div class="text-xs font-bold text-[#172b69]">↻ 每月固定重複</div>
+                <div class="text-[11px] text-slate-500">勾選後每個月同一日自動列出</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="document.getElementById('calendarAddCard').classList.add('hidden')" class="px-4 py-2 rounded-full border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
+            取消
+          </button>
+          <button type="button" onclick="saveCalendarEvent()" class="px-5 py-2 rounded-full bg-[#172b69] hover:bg-[#1e3a8a] text-white text-xs sm:text-sm font-semibold shadow-2xs transition">
+            儲存至行事曆
+          </button>
+        </div>
+      </div>
+
+      <!-- Calendar Main Grid: Left Month Grid + Right Event List -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left 7 Cols: Interactive Month Grid -->
+        <div class="lg:col-span-7 chart-card bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="changeCalendarMonth(-1)" class="w-8 h-8 rounded-full border border-slate-200 hover:border-[#172b69] text-slate-700 hover:text-[#172b69] flex items-center justify-center text-sm font-bold transition" title="上個月">‹</button>
+              <h2 id="calMonthTitle" class="text-lg sm:text-xl font-bold text-slate-900 min-w-[120px] text-center">—</h2>
+              <button type="button" onclick="changeCalendarMonth(1)" class="w-8 h-8 rounded-full border border-slate-200 hover:border-[#172b69] text-slate-700 hover:text-[#172b69] flex items-center justify-center text-sm font-bold transition" title="下個月">›</button>
+            </div>
+            <button type="button" onclick="jumpCalendarToday()" class="px-3.5 py-1.5 rounded-full border border-slate-200 bg-slate-50 hover:bg-[#f4f6fb] hover:border-[#172b69] text-xs font-semibold text-[#172b69] transition">
+              回到今天
+            </button>
+          </div>
+
+          <!-- Weekday Header -->
+          <div class="grid grid-cols-7 text-center text-xs font-bold text-slate-500 border-b border-slate-100 pb-2">
+            <div class="text-rose-500">日</div>
+            <div>一</div>
+            <div>二</div>
+            <div>三</div>
+            <div>四</div>
+            <div>五</div>
+            <div class="text-emerald-600">六</div>
+          </div>
+
+          <!-- Days Grid -->
+          <div id="calDaysGrid" class="grid grid-cols-7 gap-1.5"></div>
+
+          <!-- Bottom Sub-Tab Bar under Calendar Grid -->
+          <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <button id="btnCalShowMonthList" type="button" onclick="toggleCalendarMonthMode(true)" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-[#f4f6fb] hover:bg-[#e0e7ff] text-[#172b69] border border-[#c7d2fe] transition">
+                <span>📅 本月重要日程</span>
+                <span id="calMonthBadgeCount" class="px-1.5 py-0.2 rounded-full bg-[#172b69] text-white text-[11px]">0</span>
+              </button>
+              <button id="btnCalShowDayList" type="button" onclick="toggleCalendarMonthMode(false)" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 transition">
+                <span>📌 選定日期程</span>
+              </button>
+            </div>
+            <span class="text-[11px] text-slate-400">點選上方日期可看單日，點「本月重要日程」看整月</span>
+          </div>
+        </div>
+
+        <!-- Right 5 Cols: Schedule Detail List -->
+        <div id="calScheduleDetailSection" class="lg:col-span-5 space-y-5 scroll-mt-24">
+          <div class="kpi-card bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 id="calSideListTitle" class="text-base sm:text-lg font-bold text-slate-900">本月重要日程</h3>
+              <span id="calSideListCount" class="text-xs font-semibold text-slate-500">0 筆</span>
+            </div>
+            <div id="calMonthEventsList" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -917,7 +1094,11 @@
       financialRatios: [],
       companyAnnualEstimates: {},
       pendingTargetPrices: [],
-      ratioTargetPriceFilter: 'ALL'
+      ratioTargetPriceFilter: 'ALL',
+      calendarEvents: [],
+      calYear: new Date().getFullYear(),
+      calMonth: new Date().getMonth() + 1,
+      calSelectedDateStr: ''
     };
 
     const ARCHIVE_STORAGE_KEY = 'financial_dashboard_archive_v1';
@@ -929,6 +1110,7 @@
     const SECTOR_ORDER_KEY = 'financial_dashboard_sector_order_v1';
     const COMPANY_SECTORS_KEY = 'financial_dashboard_company_sectors_v1';
     const WATCHLISTS_STORAGE_KEY = 'financial_dashboard_watchlists_v1';
+    const CALENDAR_STORAGE_KEY = 'financial_dashboard_calendar_v1';
 
     // =========================================================================
     // 3. UTILITIES & FORMATTING
@@ -944,6 +1126,154 @@
         banner.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
       } else {
         banner.classList.add('bg-blue-50', 'border-blue-200', 'text-blue-800');
+      }
+    }
+
+    function parseMacroNumericValue_(rawStr) {
+      if (rawStr === null || rawStr === undefined) return null;
+      const str = String(rawStr).trim();
+      if (!str || str === '—' || str === '-') return null;
+      const hasPct = str.includes('%');
+      const match = str.match(/[-+]?\d+(?:,\d{3})*(?:\.\d+)?/);
+      if (!match) return null;
+      const num = parseFloat(match[0].replace(/,/g, ''));
+      if (isNaN(num)) return null;
+      return { num, hasPct };
+    }
+
+    function formatMacroDiff_(latestRaw, prevRaw) {
+      const a = parseMacroNumericValue_(latestRaw);
+      const b = parseMacroNumericValue_(prevRaw);
+      if (!a || !b) return null;
+      const diff = a.num - b.num;
+      const sign = diff > 0 ? '+' : '';
+      const decimals = (String(a.num).split('.')[1]?.length || String(b.num).split('.')[1]?.length || 0);
+      const safeDec = Math.min(Math.max(decimals, 0), 3);
+      const formattedDiff = diff.toFixed(safeDec);
+      if (a.hasPct && b.hasPct) {
+        return `${sign}${formattedDiff} 個百分點`;
+      }
+      return `${sign}${formattedDiff}`;
+    }
+
+    function renderMacroView() {
+      const filterBox = document.getElementById('macroRegionFilters');
+      const grid = document.getElementById('macroCardsGrid');
+      if (!grid) return;
+
+      // 依指標名稱合併多期歷史資料（最新期別排第一）
+      const groupedMap = new Map();
+      state.macroItems.forEach(item => {
+        const key = String(item.name || '').trim();
+        if (!key) return;
+        if (!groupedMap.has(key)) {
+          groupedMap.set(key, {
+            name: key,
+            region: item.region || '美國總經',
+            entries: []
+          });
+        }
+        groupedMap.get(key).entries.push(item);
+      });
+
+      const mergedSeries = Array.from(groupedMap.values()).map(group => {
+        const sortedEntries = [...group.entries].sort((a, b) =>
+          String(b.period || '').localeCompare(String(a.period || ''))
+        );
+        const latest = sortedEntries[0];
+        const prev = sortedEntries[1] || null;
+        const prev2 = sortedEntries[2] || null;
+        const diffText = prev ? formatMacroDiff_(latest.value, prev.value) : null;
+        return {
+          name: group.name,
+          region: latest.region || group.region,
+          latest,
+          prev,
+          prev2,
+          diffText,
+          history: sortedEntries.slice(0, 6)
+        };
+      });
+
+      const dynamicRegions = Array.from(new Set(mergedSeries.map(s => s.region).filter(Boolean)));
+      const regions = ['ALL', ...(dynamicRegions.length > 0 ? dynamicRegions : ['美國總經', '台灣總經', '利率與匯率'])];
+      if (state.macroFilterRegion !== 'ALL' && !regions.includes(state.macroFilterRegion)) {
+        state.macroFilterRegion = 'ALL';
+      }
+      if (filterBox) {
+        filterBox.innerHTML = regions.map(r => {
+          const cnt = r === 'ALL' ? mergedSeries.length : mergedSeries.filter(s => s.region === r).length;
+          return `
+          <button onclick="setMacroRegionFilter('${r}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
+            state.macroFilterRegion === r ? 'bg-[#172b69] text-white' : 'bg-white border border-slate-200 text-slate-600 hover:border-[#172b69]'
+          }">${r === 'ALL' ? `全部指標 (${cnt})` : `${r} (${cnt})`}</button>
+        `;
+        }).join('');
+      }
+
+      let items = mergedSeries;
+      if (state.macroFilterRegion !== 'ALL') {
+        items = items.filter(s => s.region === state.macroFilterRegion);
+      }
+
+      if (items.length === 0) {
+        grid.innerHTML = `<div class="col-span-full py-12 text-center text-sm text-slate-400">尚無總經指標紀錄</div>`;
+      } else {
+        const getRegClass = (reg) => {
+          if (String(reg).includes('台')) return 'bg-sky-50 text-sky-700 border-sky-200';
+          if (String(reg).includes('利率') || String(reg).includes('匯率')) return 'bg-amber-50 text-amber-700 border-amber-200';
+          if (String(reg).includes('全球')) return 'bg-purple-50 text-purple-700 border-purple-200';
+          return 'bg-indigo-50 text-indigo-700 border-indigo-200';
+        };
+        grid.innerHTML = items.map(s => {
+          const cur = s.latest;
+          const p1 = s.prev;
+          const p2 = s.prev2;
+          const p1Num = p1 ? parseMacroNumericValue_(p1.value)?.num : null;
+          const curNum = parseMacroNumericValue_(cur.value)?.num;
+          const diffTone = (curNum !== null && p1Num !== null)
+            ? (curNum > p1Num ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : (curNum < p1Num ? 'text-rose-700 bg-rose-50 border-rose-200' : 'text-slate-600 bg-slate-100 border-slate-200'))
+            : 'text-slate-600 bg-slate-100 border-slate-200';
+
+          const historyPills = s.history.map((h, idx) => `
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs border ${
+              idx === 0 ? 'bg-[#f4f6fb] border-[#c7d2fe] text-[#172b69] font-bold' : 'bg-slate-50 border-slate-200/80 text-slate-600'
+            }">
+              <span class="text-[11px] opacity-75">${h.period}</span>
+              <span>${h.value}</span>
+            </span>
+          `).join('');
+
+          return `
+          <div class="kpi-card bg-white rounded-xl border border-slate-200 p-5 shadow-2xs space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold border ${getRegClass(s.region)}">${s.region}</span>
+              <span class="text-xs font-semibold text-slate-500">最新：${cur.period}</span>
+            </div>
+
+            <div class="flex items-baseline justify-between gap-3">
+              <h3 class="text-base font-bold text-slate-900">${s.name}</h3>
+              <span class="text-xl sm:text-2xl font-extrabold text-[#172b69] shrink-0">${cur.value}</span>
+            </div>
+
+            ${(p1 || p2) ? `
+              <div class="rounded-xl bg-slate-50/90 border border-slate-200/80 p-3 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div class="flex flex-wrap items-center gap-2 text-slate-600">
+                    ${p1 ? `<span>較前期（${p1.period}）：<strong class="text-slate-800">${p1.value}</strong></span>` : ''}
+                    ${p2 ? `<span class="text-slate-300">|</span><span>前二期（${p2.period}）：<strong class="text-slate-800">${p2.value}</strong></span>` : ''}
+                  </div>
+                  ${s.diffText ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${diffTone}">較前期 ${s.diffText}</span>` : ''}
+                </div>
+                ${s.history.length > 1 ? `<div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-200/60">${historyPills}</div>` : ''}
+              </div>
+            ` : `<div class="text-[11px] text-slate-400">在試算表或上方新增同名稱不同期別資料，即可自動顯示前後期對比</div>`}
+
+            ${cur.note ? `<p class="text-xs text-slate-600">${cur.note}</p>` : ''}
+            ${cur.url ? `<div><a href="${cur.url}" target="_blank" rel="noopener" class="text-xs font-semibold text-[#172b69] hover:underline">查看數據來源 ↗</a></div>` : ''}
+          </div>
+        `;
+        }).join('');
       }
     }
 
@@ -1139,6 +1469,8 @@
               quickRatio: parseRevenueNumber(r.quickRatio),
               debtRatio: parseRevenueNumber(r.debtRatio),
               roe: parseRevenueNumber(r.roe),
+              annualRoe: parseRevenueNumber(r.annualRoe),
+              fullYearEps: parseRevenueNumber(r.fullYearEps),
               eps: parseRevenueNumber(r.eps),
               thisYearEps: parseRevenueNumber(r.thisYearEps),
               nextYearEps: parseRevenueNumber(r.nextYearEps ?? r.pb),
@@ -1183,7 +1515,8 @@
         monthly: 'view-monthly',
         archive: 'view-archive',
         macro: 'view-macro',
-        news: 'view-news'
+        news: 'view-news',
+        calendar: 'view-calendar'
       };
 
       Object.values(viewMap).forEach(id => {
@@ -1235,6 +1568,8 @@
         renderMonthlyView();
       } else if (activeViewId === 'view-monthly') {
         renderMonthlyView();
+      } else if (activeViewId === 'view-calendar') {
+        renderCalendarView();
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1247,7 +1582,7 @@
       renderMonthlyView();
 
       const scrollTargetMap = {
-        overview: 'quarterlyTableWrapper',
+        overview: 'companyRevenueOverviewSection',
         compare: 'quarterly-trend-section',
         ratios: 'companyRatioDetailCard',
         monthly: 'branchMonthlySection'
@@ -1309,12 +1644,6 @@
       renderQuarterlyView();
     }
 
-    function clearCompanySearchInput() {
-      const input = document.getElementById('companyTableSearchInput');
-      if (input) input.value = '';
-      onCompanySearchInput('');
-    }
-
     function onWatchlistPickerSearch(val) {
       state.watchlistPickerSearch = String(val || '').trim();
       const clearBtn = document.getElementById('watchlistPickerSearchClear');
@@ -1331,6 +1660,12 @@
     function setWatchlistPickerSector(sec) {
       state.watchlistPickerSector = sec;
       renderWatchlistBar();
+    }
+
+    function clearCompanySearchInput() {
+      const input = document.getElementById('companyTableSearchInput');
+      if (input) input.value = '';
+      onCompanySearchInput('');
     }
 
     function setMarket(market) {
@@ -1358,11 +1693,17 @@
       renderQuarterlyView();
     }
 
-    function selectCompanyForDetail(ticker) {
+    function selectCompanyForDetail(ticker, shouldScroll = true) {
       state.selectedCompanyTicker = ticker;
       state.isStandaloneMonthlyPage = false;
       renderQuarterlyView();
       renderMonthlyView();
+      if (shouldScroll) {
+        setTimeout(() => {
+          const anchorEl = document.getElementById('companyDetailAnchorBar');
+          if (anchorEl) anchorEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 40);
+      }
     }
 
     function setGroupMode(mode) {
@@ -2124,7 +2465,7 @@
       }
 
       const hasActiveCompany = Boolean(state.selectedCompanyTicker);
-      ['quarterly-trend-section', 'companyRatioDetailCard', 'branchMonthlySection'].forEach(secId => {
+      ['companyRevenueOverviewSection', 'quarterly-trend-section', 'companyRatioDetailCard', 'branchMonthlySection'].forEach(secId => {
         const secEl = document.getElementById(secId);
         if (secEl) secEl.classList.toggle('hidden', !hasActiveCompany);
       });
@@ -2199,6 +2540,7 @@
         }
       }
 
+      renderCompanyRevenueOverviewTable();
       renderQuarterlyDetailChart();
       renderFinancialRatios();
       renderMonthlyView();
@@ -2410,22 +2752,64 @@
     }
 
     function renderFinancialRatios() {
-      const ticker = state.selectedCompanyTicker;
-      if (!ticker) return;
-      const sample = state.quarterlyRaw.find(r => r.ticker === ticker) || {};
-      const compName = sample.name || ticker || '—';
-      const unit = sample.market === '美股' ? '億美元' : '億元';
+  const ticker = state.selectedCompanyTicker;
+  if (!ticker) return;
+  const sample = state.quarterlyRaw.find(r => r.ticker === ticker) || {};
+  const compName = sample.name || ticker || '—';
+  const unit = sample.market === '美股' ? '億美元' : '億元';
 
-      const nameEl = document.getElementById('ratioDetailCompanyName');
-      const tickerEl = document.getElementById('ratioDetailCompanyTicker');
-      if (nameEl) nameEl.textContent = compName;
-      if (tickerEl) tickerEl.textContent = ticker || '—';
+  const nameEl = document.getElementById('ratioDetailCompanyName');
+  const tickerEl = document.getElementById('ratioDetailCompanyTicker');
+  if (nameEl) nameEl.textContent = compName;
+  if (tickerEl) tickerEl.textContent = ticker || '—';
 
-      const compRatios = state.financialRatios
-        .filter(r => r.company.includes(ticker) || (compName && r.company.includes(compName)))
-        .sort((a, b) => parseQuarterValue(b.period) - parseQuarterValue(a.period));
+  const compRatios = state.financialRatios
+    .filter(r => r.company.includes(ticker) || (compName && r.company.includes(compName)))
+    .sort((a, b) => parseQuarterValue(b.period) - parseQuarterValue(a.period));
 
-      const latest = compRatios[0] || {};
+  const latest = compRatios[0] || {};
+  const revDecimals = sample.market === '美股' ? 1 : 0;
+
+  // 計算該公司各年度已公布季度累計營收（整季 / 整年營收）
+      const compQuarterRows = state.quarterlyRaw
+        .filter(q => q.ticker === ticker && q.period)
+        .sort((a, b) => parseQuarterValue(a.period) - parseQuarterValue(b.period));
+      const annualTotals = {};
+      compQuarterRows.forEach(q => {
+        const ym = String(q.period || '').match(/(\d{4})/);
+        if (ym && q.revenue !== null && q.revenue !== undefined) {
+          const yr = ym[1];
+          if (!annualTotals[yr]) annualTotals[yr] = { sum: 0, count: 0 };
+          annualTotals[yr].sum += Number(q.revenue);
+          annualTotals[yr].count += 1;
+        }
+      });
+      const yearsSorted = Object.keys(annualTotals).sort((a, b) => Number(b) - Number(a));
+      const latestYearKey = yearsSorted[0];
+      const latestYearInfo = latestYearKey ? annualTotals[latestYearKey] : null;
+
+      const annualBadgeEl = document.getElementById('ratioAnnualRevBadge');
+      if (annualBadgeEl) {
+        annualBadgeEl.textContent = latestYearInfo
+          ? `${latestYearKey} 年已公布 ${latestYearInfo.count} 季累計：${formatNumber(latestYearInfo.sum, revDecimals)} ${unit}`
+          : `單位：${unit}`;
+      }
+
+      const annualStripEl = document.getElementById('ratioAnnualRevStrip');
+      if (annualStripEl) {
+        annualStripEl.innerHTML = yearsSorted.map(yr => `
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#f4f6fb] border border-[#c7d2fe] text-xs">
+            <span class="font-bold text-[#172b69]">${yr} 年已公布 ${annualTotals[yr].count} 季累計：</span>
+            <span class="font-extrabold text-slate-900">${formatNumber(annualTotals[yr].sum, revDecimals)} ${unit}</span>
+          </div>
+        `).join('');
+      }
+
+      const latestAnnualRoeRow = compRatios.find(r => r.annualRoe !== null && r.annualRoe !== undefined);
+      const latestFullYearEpsRow = compRatios.find(r => r.fullYearEps !== null && r.fullYearEps !== undefined);
+      const annualRefPeriod = latestFullYearEpsRow?.period || latestAnnualRoeRow?.period || '';
+      const annualYearMatch = String(annualRefPeriod).match(/(\d{4})/);
+      const annualYearLabel = annualYearMatch ? `${annualYearMatch[1]} 年全年` : '年度統計（來自試算表 M、N 欄）';
       const thisYearEps = compRatios.find(r => r.thisYearEps !== null && r.thisYearEps !== undefined)?.thisYearEps ?? null;
       const nextYearEps = compRatios.find(r => r.nextYearEps !== null && r.nextYearEps !== undefined)?.nextYearEps ?? null;
       const histPe = compRatios.find(r => r.historicalPe)?.historicalPe || '—';
@@ -2449,7 +2833,7 @@
           </div>
 
           <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5">
-            <div class="text-xs font-medium text-slate-500">最新單季 ROE / EPS</div>
+            <div class="text-xs font-medium text-slate-500">最新單季 ROE / 單季 EPS</div>
             <div class="mt-2 text-xl sm:text-2xl font-extrabold text-[#1e3a8a] tracking-tight">
               ${latest.roe !== null && latest.roe !== undefined ? `${latest.roe}%` : '—'}
               <span class="text-slate-300 font-normal mx-1">/</span>
@@ -2459,7 +2843,7 @@
           </div>
 
           <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5">
-            <div class="text-xs font-medium text-slate-500">最新單季營業 / 自由現金流</div>
+            <div class="text-xs font-medium text-slate-500">最新單季營業現金流 / 自由現金流</div>
             <div class="mt-2 text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
               ${latest.ocf !== null && latest.ocf !== undefined ? formatNumber(latest.ocf, 1) : '—'}
               <span class="text-slate-300 font-normal mx-1">/</span>
@@ -2481,6 +2865,24 @@
             <div class="mt-1.5 text-[11px] text-slate-400">償債與財務結構指標</div>
           </div>
 
+          <div class="rounded-xl border border-emerald-200/80 bg-emerald-50/40 p-4 sm:p-5">
+            <div class="text-xs font-semibold text-emerald-800">去年 EPS / 去年 ROE</div>
+            <div class="mt-2 text-xl sm:text-2xl font-extrabold text-emerald-700 tracking-tight">
+              ${latestFullYearEpsRow ? `${latestFullYearEpsRow.fullYearEps} <span class="text-sm font-bold">元</span>` : '—'}
+              <span class="text-slate-300 font-normal mx-1">/</span>
+              ${latestAnnualRoeRow ? `${latestAnnualRoeRow.annualRoe}%` : '—'}
+            </div>
+            <div class="mt-1.5 text-[11px] text-slate-500">${annualYearLabel}</div>
+          </div>
+
+          <div class="rounded-xl border border-sky-200/80 bg-sky-50/40 p-4 sm:p-5">
+            <div class="text-xs font-semibold text-sky-900">${latestYearKey ? `${latestYearKey} 年累計營收（${latestYearInfo.count} 季）` : '年度累計營收'}</div>
+            <div class="mt-2 text-xl sm:text-2xl font-extrabold text-sky-900 tracking-tight">
+              ${latestYearInfo ? `${formatNumber(latestYearInfo.sum, revDecimals)} <span class="text-sm font-bold">${unit}</span>` : '—'}
+            </div>
+            <div class="mt-1.5 text-[11px] text-slate-500">各季單季營收加總統計</div>
+          </div>
+
           <div class="rounded-xl border border-[#c7d2fe] bg-[#f4f6fb]/80 p-4 sm:p-5">
             <div class="text-xs font-semibold text-[#172b69]">預估今年 EPS / 預估明年 EPS</div>
             <div class="mt-2 text-xl sm:text-2xl font-extrabold text-[#172b69] tracking-tight">
@@ -2488,7 +2890,7 @@
               <span class="text-slate-300 font-normal mx-1">/</span>
               ${nextYearEps !== null ? `${nextYearEps} <span class="text-sm font-bold">元</span>` : '—'}
             </div>
-            <div class="mt-1.5 text-[11px] text-slate-500">來自試算表 N、O 欄估值預估</div>
+            <div class="mt-1.5 text-[11px] text-slate-500">來自試算表 P、Q 欄估值預估</div>
           </div>
 
           <div class="rounded-xl border border-rose-200/80 bg-rose-50/40 p-4 sm:p-5">
@@ -2497,7 +2899,7 @@
               <span class="text-slate-500">歷史 PE：<strong class="text-sm font-extrabold text-slate-900">${histPe}</strong></span>
             </div>
             <div class="mt-2 flex flex-wrap items-baseline gap-y-1">${targetHtml}</div>
-            <div class="mt-1.5 text-[11px] text-slate-400">來自試算表 P、Q 欄估值設定</div>
+            <div class="mt-1.5 text-[11px] text-slate-400">來自試算表 R、S 欄估值設定</div>
           </div>
         `;
       }
@@ -2507,15 +2909,21 @@
         if (compRatios.length === 0) {
           tbody.innerHTML = `
             <tr>
-              <td colspan="12" class="py-10 text-center text-xs text-slate-400">
+              <td colspan="13" class="py-10 text-center text-xs text-slate-400">
                 「${compName}」目前尚無單季財報比率明細，可將 PDF 放入雲端硬碟自動解析或在試算表 financial_ratios 補充。
               </td>
             </tr>
           `;
         } else {
-          tbody.innerHTML = compRatios.map(r => `
+          const compQuarters = state.quarterlyRaw.filter(q => q.ticker === ticker);
+          const revDecimals = sample.market === '美股' ? 1 : 0;
+          tbody.innerHTML = compRatios.map(r => {
+            const qHit = compQuarters.find(q => String(q.period).trim() === String(r.period).trim());
+            const qRev = qHit ? qHit.revenue : null;
+            return `
             <tr class="hover:bg-slate-50/80">
               <td class="py-3 px-4 font-bold text-slate-900">${r.period}</td>
+              <td class="py-3 px-3 text-right font-extrabold text-slate-900">${qRev !== null && qRev !== undefined ? formatNumber(qRev, revDecimals) : '—'}</td>
               <td class="py-3 px-3 text-right">${formatNumber(r.pretaxIncome, 1)}</td>
               <td class="py-3 px-3 text-right font-semibold text-slate-900">${formatNumber(r.netIncome, 1)}</td>
               <td class="py-3 px-3 text-right">${formatNumber(r.ocf, 1)}</td>
@@ -2528,9 +2936,102 @@
               <td class="py-3 px-3 text-right font-semibold text-emerald-700 bg-emerald-50/40">${r.roe !== null && r.roe !== undefined ? `${r.roe}%` : '—'}</td>
               <td class="py-3 px-3 text-right font-bold text-indigo-700 bg-indigo-50/40">${r.eps !== null && r.eps !== undefined ? r.eps : '—'}</td>
             </tr>
-          `).join('');
+          `;
+          }).join('');
         }
       }
+    }
+
+    function renderCompanyRevenueOverviewTable() {
+      const ticker = state.selectedCompanyTicker;
+      if (!ticker) return;
+
+      const rows = state.quarterlyRaw
+        .filter(r => r.ticker === ticker && r.period)
+        .sort((a, b) => parseQuarterValue(a.period) - parseQuarterValue(b.period));
+
+      const anySample = state.quarterlyRaw.find(r => r.ticker === ticker) || {};
+      const sample = rows[rows.length - 1] || anySample;
+      const compName = sample.name || ticker || '—';
+      const unit = sample.market === '美股' ? '億美元' : '億元';
+      const decimals = sample.market === '美股' ? 1 : 0;
+
+      const nameEl = document.getElementById('revOverviewCompanyName');
+      const tickerEl = document.getElementById('revOverviewCompanyTicker');
+      const unitEl = document.getElementById('revOverviewUnitBadge');
+      if (nameEl) nameEl.textContent = compName;
+      if (tickerEl) tickerEl.textContent = ticker;
+      if (unitEl) unitEl.textContent = `單位：${unit}`;
+
+      const compRatios = state.financialRatios.filter(
+        r => r.company.includes(ticker) || (compName && r.company.includes(compName))
+      );
+
+      // 計算各年度累計營收摘要膠囊
+      const annualTotals = {};
+      rows.forEach(r => {
+        const ym = String(r.period || '').match(/(\d{4})/);
+        if (ym && r.revenue !== null && r.revenue !== undefined) {
+          const yr = ym[1];
+          if (!annualTotals[yr]) annualTotals[yr] = { sum: 0, count: 0 };
+          annualTotals[yr].sum += Number(r.revenue);
+          annualTotals[yr].count += 1;
+        }
+      });
+
+      const annualStripEl = document.getElementById('revOverviewAnnualStrip');
+      if (annualStripEl) {
+        const years = Object.keys(annualTotals).sort((a, b) => Number(b) - Number(a));
+        annualStripEl.innerHTML = years.map(yr => `
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#f4f6fb] border border-[#c7d2fe] text-xs">
+            <span class="font-bold text-[#172b69]">${yr} 年已公布 ${annualTotals[yr].count} 季累計：</span>
+            <span class="font-extrabold text-slate-900">${formatNumber(annualTotals[yr].sum, decimals)} ${unit}</span>
+          </div>
+        `).join('');
+      }
+
+      const tbody = document.getElementById('companyRevenueOverviewBody');
+      if (!tbody) return;
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-xs text-slate-400">尚無單季營收紀錄</td></tr>`;
+        return;
+      }
+
+      const reversedRows = [...rows].reverse();
+      tbody.innerHTML = reversedRows.map(r => {
+        const pyRow = rows.find(x => x.period === getPreviousQuarterStr(r.period, 4));
+        const pqRow = rows.find(x => x.period === getPreviousQuarterStr(r.period, 1));
+        const yoy = (r.revenue !== null && pyRow && pyRow.revenue)
+          ? ((r.revenue - pyRow.revenue) / Math.abs(pyRow.revenue)) * 100
+          : null;
+        const qoq = (r.revenue !== null && pqRow && pqRow.revenue)
+          ? ((r.revenue - pqRow.revenue) / Math.abs(pqRow.revenue)) * 100
+          : null;
+
+        const prior = rows.filter(x => parseQuarterValue(x.period) < parseQuarterValue(r.period) && x.revenue !== null);
+        const isRevHigh = r.revenue !== null && prior.length > 0 && r.revenue > Math.max(...prior.map(x => x.revenue));
+        const ratioHit = compRatios.find(x => String(x.period).trim() === String(r.period).trim()) || {};
+
+        const badges = [];
+        if (isRevHigh) badges.push(`<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#172b69] text-white">▲ 營收新高</span>`);
+        if (yoy !== null && yoy > 0 && qoq !== null && qoq > 0) {
+          badges.push(`<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white">雙成長</span>`);
+        }
+
+        return `
+          <tr onclick="selectQuarterFromChart('${r.period}')" class="cursor-pointer hover:bg-slate-50/80 transition ${r.period === state.selectedQuarter ? 'bg-[#f4f6fb]/70' : ''}">
+            <td class="py-3 px-4 font-bold text-slate-900">${r.period}</td>
+            <td class="py-3 px-4 text-right font-extrabold text-slate-900 ${isRevHigh ? 'bg-[#eef2ff]/70' : ''}">${r.revenue !== null ? `${formatNumber(r.revenue, decimals)} <span class="text-xs font-normal text-slate-500">${unit}</span>` : '—'}</td>
+            <td class="py-3 px-4 text-right font-semibold ${yoy === null ? 'text-slate-400' : (yoy >= 0 ? 'text-amber-700 bg-amber-50/50' : 'text-rose-600')}">${formatPct(yoy)}</td>
+            <td class="py-3 px-4 text-right font-semibold ${qoq === null ? 'text-slate-400' : (qoq >= 0 ? 'text-emerald-700 bg-emerald-50/50' : 'text-rose-600')}">${formatPct(qoq)}</td>
+            <td class="py-3 px-4 text-right font-semibold text-[#172b69]">${ratioHit.grossMargin !== null && ratioHit.grossMargin !== undefined ? `${ratioHit.grossMargin}%` : '—'}</td>
+            <td class="py-3 px-4 text-right font-semibold text-slate-800">${ratioHit.netIncome !== null && ratioHit.netIncome !== undefined ? `${formatNumber(ratioHit.netIncome, 1)} <span class="text-xs font-normal text-slate-500">${unit}</span>` : '—'}</td>
+            <td class="py-3 px-4 text-right font-bold text-indigo-700">${ratioHit.eps !== null && ratioHit.eps !== undefined ? ratioHit.eps : '—'}</td>
+            <td class="py-3 px-4"><div class="flex flex-wrap items-center gap-1">${badges.join('') || '<span class="text-xs text-slate-300">—</span>'}</div></td>
+          </tr>
+        `;
+      }).join('');
     }
 
     // =========================================================================
@@ -2931,8 +3432,9 @@
       };
 
       const getMacroRegionBadge = (region) => {
-        if (region === '台灣') return 'bg-sky-50 text-sky-700 border-sky-200';
-        if (region === '全球') return 'bg-purple-50 text-purple-700 border-purple-200';
+        if (String(region).includes('台')) return 'bg-sky-50 text-sky-700 border-sky-200';
+        if (String(region).includes('利率') || String(region).includes('匯率')) return 'bg-amber-50 text-amber-700 border-amber-200';
+        if (String(region).includes('全球')) return 'bg-purple-50 text-purple-700 border-purple-200';
         return 'bg-indigo-50 text-indigo-700 border-indigo-200';
       };
 
@@ -3326,10 +3828,12 @@
     }
 
     function normalizeMacroCategory(rawRegion, name) {
-      if (['美國', '台灣', '全球'].includes(rawRegion)) return rawRegion;
-      if (name.includes('美') || name.includes('Fed')) return '美國';
-      if (name.includes('台')) return '台灣';
-      return '全球';
+      const cleaned = String(rawRegion || '').trim();
+      if (cleaned) return cleaned;
+      if (name.includes('利率') || name.includes('公債') || name.includes('匯率')) return '利率與匯率';
+      if (name.includes('美') || name.includes('Fed')) return '美國總經';
+      if (name.includes('台')) return '台灣總經';
+      return '全球總經';
     }
 
     function loadMacroFromStorage() {
@@ -3341,9 +3845,18 @@
       }
     }
 
+    function loadNewsFromStorage() {
+      try {
+        const raw = localStorage.getItem(NEWS_STORAGE_KEY);
+        if (raw) state.newsItems = JSON.parse(raw);
+      } catch (e) {
+        state.newsItems = [];
+      }
+    }
+
     function saveMacroItem() {
       const name = document.getElementById('macroInputName')?.value.trim();
-      const region = document.getElementById('macroInputRegion')?.value || '美國';
+      const region = document.getElementById('macroInputRegion')?.value || '美國總經';
       const value = document.getElementById('macroInputValue')?.value.trim();
       const period = document.getElementById('macroInputPeriod')?.value.trim() || '最新';
       const note = document.getElementById('macroInputNote')?.value.trim() || '';
@@ -3354,7 +3867,7 @@
         return;
       }
 
-      state.macroItems.unshift({
+      const newItem = {
         id: 'local-m-' + Date.now(),
         name,
         region,
@@ -3363,67 +3876,27 @@
         note,
         url,
         updatedAt: new Date().toLocaleDateString('zh-TW')
-      });
+      };
+
+      state.macroItems.unshift(newItem);
       localStorage.setItem(MACRO_STORAGE_KEY, JSON.stringify(state.macroItems));
       document.getElementById('macroAddCard')?.classList.add('hidden');
       renderMacroView();
-      triggerToast('已新增總經指標！', 'success');
-    }
 
-    function setMacroRegionFilter(reg) {
-      state.macroFilterRegion = reg;
-      renderMacroView();
-    }
-
-    function renderMacroView() {
-      const filterBox = document.getElementById('macroRegionFilters');
-      const grid = document.getElementById('macroCardsGrid');
-      if (!grid) return;
-
-      const regions = ['ALL', '美國', '台灣', '全球'];
-      if (filterBox) {
-        filterBox.innerHTML = regions.map(r => `
-          <button onclick="setMacroRegionFilter('${r}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
-            state.macroFilterRegion === r ? 'bg-[#172b69] text-white' : 'bg-white border border-slate-200 text-slate-600 hover:border-[#172b69]'
-          }">${r === 'ALL' ? '全部區域' : r}</button>
-        `).join('');
-      }
-
-      let items = [...state.macroItems];
-      if (state.macroFilterRegion !== 'ALL') {
-        items = items.filter(i => i.region === state.macroFilterRegion);
-      }
-
-      if (items.length === 0) {
-        grid.innerHTML = `<div class="col-span-full py-12 text-center text-sm text-slate-400">尚無總經指標紀錄</div>`;
+      if (GAS_WEBAPP_URL) {
+        fetch(GAS_WEBAPP_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            key: GAS_API_SECRET,
+            action: 'save_macro',
+            item: newItem
+          })
+        }).catch(() => {});
+        triggerToast('已新增總經指標並同步送往後台試算表！', 'success');
       } else {
-        const getRegClass = (reg) => {
-          if (reg === '台灣') return 'bg-sky-50 text-sky-700 border-sky-200';
-          if (reg === '全球') return 'bg-purple-50 text-purple-700 border-purple-200';
-          return 'bg-indigo-50 text-indigo-700 border-indigo-200';
-        };
-        grid.innerHTML = items.map(i => `
-          <div class="kpi-card bg-white rounded-xl border border-slate-200 p-5 shadow-2xs space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold border ${getRegClass(i.region)}">${i.region}</span>
-              <span class="text-xs text-slate-400">${i.period}</span>
-            </div>
-            <div class="flex items-baseline justify-between gap-2">
-              <h3 class="text-base font-bold text-slate-900">${i.name}</h3>
-              <span class="text-xl font-bold text-[#172b69]">${i.value}</span>
-            </div>
-            ${i.note ? `<p class="text-xs text-slate-600">${i.note}</p>` : ''}
-          </div>
-        `).join('');
-      }
-    }
-
-    function loadNewsFromStorage() {
-      try {
-        const raw = localStorage.getItem(NEWS_STORAGE_KEY);
-        if (raw) state.newsItems = JSON.parse(raw);
-      } catch (e) {
-        state.newsItems = [];
+        triggerToast('已新增總經指標至本機（若需自動寫入後台 Sheet，請在 GAS 部署 Web App 並填入 GAS_WEBAPP_URL）。', 'success');
       }
     }
 
@@ -3504,6 +3977,366 @@
     }
 
     // =========================================================================
+    // 11B. INVESTMENT CALENDAR & MONTHLY RECURRING EVENTS (投資行事曆)
+    // =========================================================================
+    function formatDateYmd_(year, month, day) {
+      return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+
+    function loadCalendarFromStorage() {
+      try {
+        const raw = localStorage.getItem(CALENDAR_STORAGE_KEY);
+        if (raw) {
+          state.calendarEvents = JSON.parse(raw);
+        } else {
+          // 預設內建兩筆實用的每月固定重複投資提醒，可隨時刪除或新增
+          const now = new Date();
+          const ymPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+          state.calendarEvents = [
+            {
+              id: 'cal-default-1',
+              title: '台股上月營收公告截止日',
+              date: `${ymPrefix}-10`,
+              dayOfMonth: 10,
+              isMonthlyRecurring: true,
+              category: '財報與營收',
+              note: '每月 10 日前上市櫃公司須完成前月營收申報（遇假日順延）'
+            },
+            {
+              id: 'cal-default-2',
+              title: '美股月選擇權四巫日 / 結算觀察',
+              date: `${ymPrefix}-15`,
+              dayOfMonth: 15,
+              isMonthlyRecurring: true,
+              category: '總經與央行',
+              note: '每月固定留意美股結算與經濟數據波動'
+            }
+          ];
+          localStorage.setItem(CALENDAR_STORAGE_KEY, JSON.stringify(state.calendarEvents));
+        }
+      } catch (e) {
+        state.calendarEvents = [];
+      }
+
+      const today = new Date();
+      state.calYear = today.getFullYear();
+      state.calMonth = today.getMonth() + 1;
+      const dateInput = document.getElementById('calInputDate');
+      if (dateInput && !dateInput.value) {
+        dateInput.value = formatDateYmd_(state.calYear, state.calMonth, today.getDate());
+      }
+    }
+
+    function saveCalendarToStorage() {
+      try {
+        localStorage.setItem(CALENDAR_STORAGE_KEY, JSON.stringify(state.calendarEvents));
+      } catch (e) {}
+    }
+
+    function saveCalendarEvent() {
+      const title = document.getElementById('calInputTitle')?.value.trim();
+      const dateVal = document.getElementById('calInputDate')?.value;
+      const category = document.getElementById('calInputCategory')?.value || '財報與營收';
+      const note = document.getElementById('calInputNote')?.value.trim() || '';
+      const isMonthlyRecurring = Boolean(document.getElementById('calInputRecurring')?.checked);
+
+      if (!title || !dateVal) {
+        triggerToast('請填寫事件標題與日期。', 'info');
+        return;
+      }
+
+      const parts = dateVal.split('-');
+      const dayOfMonth = parts.length === 3 ? parseInt(parts[2], 10) : 1;
+
+      state.calendarEvents.push({
+        id: 'cal-' + Date.now(),
+        title,
+        date: dateVal,
+        dayOfMonth,
+        isMonthlyRecurring,
+        category,
+        note
+      });
+      saveCalendarToStorage();
+
+      // 切換到該事件所在月份方便立即檢視
+      if (parts.length === 3) {
+        state.calYear = parseInt(parts[0], 10);
+        state.calMonth = parseInt(parts[1], 10);
+        state.calSelectedDateStr = dateVal;
+      }
+
+      document.getElementById('calInputTitle').value = '';
+      document.getElementById('calInputNote').value = '';
+      document.getElementById('calInputRecurring').checked = false;
+      document.getElementById('calendarAddCard')?.classList.add('hidden');
+
+      renderCalendarView();
+      triggerToast(
+        isMonthlyRecurring
+          ? `已新增每月 ${dayOfMonth} 日固定重複事件「${title}」！`
+          : `已新增行事曆事件「${title}」！`,
+        'success'
+      );
+    }
+
+    function deleteCalendarEvent(eventId) {
+      state.calendarEvents = state.calendarEvents.filter(ev => ev.id !== eventId);
+      saveCalendarToStorage();
+      renderCalendarView();
+      triggerToast('已移除該行事曆事件。', 'info');
+    }
+
+    function changeCalendarMonth(delta) {
+      let m = state.calMonth + delta;
+      let y = state.calYear;
+      if (m > 12) {
+        m = 1;
+        y += 1;
+      } else if (m < 1) {
+        m = 12;
+        y -= 1;
+      }
+      state.calYear = y;
+      state.calMonth = m;
+      state.calSelectedDateStr = '';
+      renderCalendarView();
+    }
+
+    function jumpCalendarToday() {
+      const today = new Date();
+      state.calYear = today.getFullYear();
+      state.calMonth = today.getMonth() + 1;
+      state.calSelectedDateStr = formatDateYmd_(state.calYear, state.calMonth, today.getDate());
+      renderCalendarView();
+    }
+
+    function selectCalendarDay(dateStr, scrollToDetail = true) {
+      if (!dateStr) return;
+      const parts = String(dateStr).split('-');
+      if (parts.length === 3) {
+        state.calYear = parseInt(parts[0], 10);
+        state.calMonth = parseInt(parts[1], 10);
+      }
+      state.calSelectedDateStr = dateStr;
+      const dateInput = document.getElementById('calInputDate');
+      if (dateInput && state.calSelectedDateStr) {
+        dateInput.value = state.calSelectedDateStr;
+      }
+      renderCalendarView();
+
+      if (scrollToDetail) {
+        setTimeout(() => {
+          const detailEl = document.getElementById('calScheduleDetailSection');
+          if (detailEl) detailEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 40);
+      }
+    }
+
+    function toggleCalendarMonthMode(showMonthAll) {
+      if (showMonthAll) {
+        state.calSelectedDateStr = '';
+      } else if (!state.calSelectedDateStr) {
+        const today = new Date();
+        state.calSelectedDateStr = formatDateYmd_(today.getFullYear(), today.getMonth() + 1, today.getDate());
+      }
+      renderCalendarView();
+      setTimeout(() => {
+        const detailEl = document.getElementById('calScheduleDetailSection');
+        if (detailEl) detailEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 40);
+    }
+
+    /**
+     * 取得指定年、月的所有展開事件（包含單次事件 + 所有「每月固定重複」自動生成的事件）
+     */
+    function getExpandedEventsForMonth_(year, month) {
+      const daysInMonth = new Date(year, month, 0).getDate();
+      const ymPrefix = `${year}-${String(month).padStart(2, '0')}`;
+      const results = [];
+
+      state.calendarEvents.forEach(ev => {
+        if (ev.isMonthlyRecurring) {
+          // 若設定在 31 號而當月只有 30 天，自動對齊該月最後一天
+          const targetDay = Math.min(Number(ev.dayOfMonth) || 1, daysInMonth);
+          const occurrenceDate = formatDateYmd_(year, month, targetDay);
+          results.push({
+            ...ev,
+            occurrenceDate,
+            day: targetDay
+          });
+        } else if (String(ev.date || '').startsWith(ymPrefix)) {
+          const d = parseInt(String(ev.date).split('-')[2], 10) || 1;
+          results.push({
+            ...ev,
+            occurrenceDate: ev.date,
+            day: d
+          });
+        }
+      });
+
+      return results.sort((a, b) => a.day - b.day);
+    }
+
+    function getCategoryBadgeClass_(cat) {
+      if (cat === '財報與營收') return 'bg-[#e0e7ff] text-[#172b69] border-[#c7d2fe]';
+      if (cat === '法說與除息') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      if (cat === '總經與央行') return 'bg-amber-50 text-amber-700 border-amber-200';
+      return 'bg-slate-100 text-slate-700 border-slate-200';
+    }
+
+    function renderCalendarView() {
+      const gridEl = document.getElementById('calDaysGrid');
+      const titleEl = document.getElementById('calMonthTitle');
+      const listEl = document.getElementById('calMonthEventsList');
+      const countEl = document.getElementById('calSideListCount');
+      const sideTitleEl = document.getElementById('calSideListTitle');
+      const upcomingEl = document.getElementById('calendarUpcomingBanner');
+      if (!gridEl) return;
+
+      const year = state.calYear;
+      const month = state.calMonth;
+      if (titleEl) titleEl.textContent = `${year} 年 ${month} 月`;
+
+      const today = new Date();
+      const todayStr = formatDateYmd_(today.getFullYear(), today.getMonth() + 1, today.getDate());
+
+      // 1. 計算未來 7 天即將到來的重要時間提醒
+      if (upcomingEl) {
+        const next7Events = [];
+        for (let offset = 0; offset <= 7; offset++) {
+          const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset);
+          const dStr = formatDateYmd_(d.getFullYear(), d.getMonth() + 1, d.getDate());
+          const monthEvs = getExpandedEventsForMonth_(d.getFullYear(), d.getMonth() + 1);
+          monthEvs.filter(e => e.occurrenceDate === dStr).forEach(e => {
+            next7Events.push({ ...e, offset });
+          });
+        }
+
+        if (next7Events.length === 0) {
+          upcomingEl.innerHTML = `
+            <div class="flex items-center justify-between gap-2 text-sm text-slate-600">
+              <span>🔔 <strong>即將到來：</strong>目前未來 7 天尚無排定重要事件，可點擊右上角「＋ 新增重要時間」加入。</span>
+            </div>
+          `;
+        } else {
+          upcomingEl.innerHTML = `
+            <div class="space-y-3">
+              <div class="text-sm font-bold text-[#172b69]">🔔 即將到來（共 ${next7Events.length} 項）</div>
+              <div class="flex flex-wrap gap-3">
+                ${next7Events.map(ev => {
+                  const whenLabel = ev.offset === 0 ? '今天' : (ev.offset === 1 ? '明天' : `${ev.offset} 天後 (${ev.occurrenceDate.slice(5)})`);
+                  return `
+                    <div onclick="selectCalendarDay('${ev.occurrenceDate}', true)" class="cursor-pointer inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-[#172b69] hover:shadow-xs text-sm sm:text-base shadow-2xs transition">
+                      <span class="px-2.5 py-1 rounded-lg text-xs sm:text-sm font-bold ${ev.offset === 0 ? 'bg-rose-600 text-white' : 'bg-[#172b69] text-white'}">${whenLabel}</span>
+                      <span class="font-bold text-slate-900">${ev.title}</span>
+                      ${ev.isMonthlyRecurring ? '<span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">↻ 每月固定</span>' : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      // 2. 產生當月月曆格子
+      const monthEvents = getExpandedEventsForMonth_(year, month);
+      const monthBadgeEl = document.getElementById('calMonthBadgeCount');
+      const monthBtnEl = document.getElementById('btnCalShowMonthList');
+      const dayBtnEl = document.getElementById('btnCalShowDayList');
+      if (monthBadgeEl) monthBadgeEl.textContent = monthEvents.length;
+      if (monthBtnEl && dayBtnEl) {
+        const isMonthMode = !state.calSelectedDateStr;
+        monthBtnEl.className = isMonthMode
+          ? 'inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-[#172b69] text-white shadow-2xs transition'
+          : 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-[#f4f6fb] hover:bg-[#e0e7ff] text-[#172b69] border border-[#c7d2fe] transition';
+        dayBtnEl.className = !isMonthMode
+          ? 'inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-[#172b69] text-white shadow-2xs transition'
+          : 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 transition';
+      }
+      const firstWeekday = new Date(year, month - 1, 1).getDay();
+      const daysInMonth = new Date(year, month, 0).getDate();
+
+      const cellsHtml = [];
+      for (let blank = 0; blank < firstWeekday; blank++) {
+        cellsHtml.push(`<div class="h-20 sm:h-24 rounded-xl bg-slate-50/50 border border-transparent"></div>`);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dStr = formatDateYmd_(year, month, day);
+        const dayEvs = monthEvents.filter(e => e.day === day);
+        const isToday = dStr === todayStr;
+        const isSelected = dStr === state.calSelectedDateStr;
+
+        const tagsHtml = dayEvs.slice(0, 2).map(ev => `
+          <div class="truncate px-1.5 py-0.5 rounded text-[10px] font-semibold leading-tight ${
+            ev.isMonthlyRecurring ? 'bg-emerald-50 text-emerald-800 border border-emerald-200/80' : 'bg-[#e0e7ff] text-[#172b69]'
+          }" title="${ev.title}">
+            ${ev.isMonthlyRecurring ? '↻ ' : ''}${ev.title}
+          </div>
+        `).join('');
+
+        const moreHtml = dayEvs.length > 2
+          ? `<div class="text-[10px] font-bold text-slate-400 pl-1">+${dayEvs.length - 2} 項</div>`
+          : '';
+
+        cellsHtml.push(`
+          <div onclick="selectCalendarDay('${dStr}')" class="cursor-pointer h-20 sm:h-24 rounded-xl border p-1.5 flex flex-col justify-between transition ${
+            isSelected
+              ? 'border-[#172b69] bg-[#f4f6fb] ring-2 ring-[#172b69]/20'
+              : (isToday ? 'border-[#172b69]/60 bg-indigo-50/30' : 'border-slate-200/80 bg-white hover:border-[#172b69]/50')
+          }">
+            <div class="flex items-center justify-between">
+              <span class="w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center ${
+                isToday ? 'bg-[#172b69] text-white' : 'text-slate-700'
+              }">${day}</span>
+              ${dayEvs.length > 0 ? `<span class="w-1.5 h-1.5 rounded-full ${dayEvs.some(e => e.isMonthlyRecurring) ? 'bg-emerald-500' : 'bg-[#172b69]'}"></span>` : ''}
+            </div>
+            <div class="space-y-0.5 overflow-hidden">
+              ${tagsHtml}
+              ${moreHtml}
+            </div>
+          </div>
+        `);
+      }
+      gridEl.innerHTML = cellsHtml.join('');
+
+      // 3. 右側當月（或選定日期）重要日程明細
+      const displayEvents = state.calSelectedDateStr
+        ? monthEvents.filter(e => e.occurrenceDate === state.calSelectedDateStr)
+        : monthEvents;
+
+      if (sideTitleEl) {
+        sideTitleEl.textContent = state.calSelectedDateStr
+          ? `${state.calSelectedDateStr} 重要日程`
+          : `${year} 年 ${month} 月全部日程`;
+      }
+      if (countEl) countEl.textContent = `${displayEvents.length} 筆`;
+
+      if (listEl) {
+        if (displayEvents.length === 0) {
+          listEl.innerHTML = `<div class="py-8 text-center text-xs text-slate-400">${state.calSelectedDateStr ? '該日尚無重要事件（可點擊右上角新增）' : '本月尚無重要日程'}</div>`;
+        } else {
+          listEl.innerHTML = displayEvents.map(ev => `
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-xs font-extrabold text-[#172b69]">${ev.occurrenceDate}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${getCategoryBadgeClass_(ev.category)}">${ev.category}</span>
+                  ${ev.isMonthlyRecurring ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">↻ 每月固定</span>' : ''}
+                </div>
+                <button type="button" onclick="deleteCalendarEvent('${ev.id}')" class="text-xs text-slate-400 hover:text-rose-600 font-semibold" title="刪除">✕</button>
+              </div>
+              <div class="text-sm font-bold text-slate-900">${ev.title}</div>
+              ${ev.note ? `<div class="text-xs text-slate-600">${ev.note}</div>` : ''}
+            </div>
+          `).join('');
+        }
+      }
+    }
+
+    // =========================================================================
     // 12. MASTER RENDER & BOOTSTRAP
     // =========================================================================
     function renderAll() {
@@ -3513,6 +4346,7 @@
       renderArchiveView();
       renderMacroView();
       renderNewsView();
+      renderCalendarView();
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -3520,6 +4354,7 @@
       loadArchiveFromStorage();
       loadMacroFromStorage();
       loadNewsFromStorage();
+      loadCalendarFromStorage();
       loadRatiosFromStorage();
       loadAllData(false);
     });
